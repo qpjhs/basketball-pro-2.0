@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10233f">
+  <title>BASKETBALL PRO 2.0</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, "Noto Sans TC", sans-serif;
+      background: #f1f5f9;
+      color: #172b45;
+    }
+
+    header {
+      background: #10233f;
+      color: white;
+      padding: 24px 6%;
+    }
+
+    .brand {
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      color: #b7c9e2;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 18px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #17365d, #28639b);
+      color: white;
+      border-radius: 16px;
+      padding: 35px 28px;
+      margin-bottom: 25px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+    }
+
+    .hero p {
+      color: #d9e8f8;
+      margin: 0;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: bold;
+      margin: 25px 0 15px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+    }
+
+    .item {
+      background: white;
+      border-radius: 12px;
+      padding: 23px 12px;
+      text-align: center;
+      box-shadow: 0 2px 10px #10233f0d;
+    }
+
+    .item .icon {
+      font-size: 29px;
+      margin-bottom: 10px;
+    }
+
+    .item strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .item small {
+      display: block;
+      margin-top: 7px;
+      color: #718096;
+    }
+
+    .notice {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 25px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #8290a3;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 20px;
+      }
+
+      .brand {
+        font-size: 21px;
+      }
+
+      .hero {
+        padding: 27px 20px;
+      }
+
+      .hero h1 {
+        font-size: 24px;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .item {
+        padding: 20px 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">🏀 BASKETBALL PRO 2.0</div>
+  <div class="subtitle">BASKETBALL TOURNAMENT MANAGEMENT</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>籃球賽事資訊平台</h1>
+    <p>賽程、即時比分、戰績排名、球隊數據，一站掌握。</p>
+  </section>
+
+  <div class="section-title">賽事管理平台</div>
+
+  <section class="grid">
+    <div class="item">
+      <div class="icon">🏆</div>
+      <strong>賽事資訊</strong>
+      <small>賽事及年度管理</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">📅</div>
+      <strong>完整賽程</strong>
+      <small>日期及組別查詢</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">🏀</div>
+      <strong>即時比分</strong>
+      <small>比賽比分資訊</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">📊</div>
+      <strong>戰績排名</strong>
+      <small>勝率及得失分</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">👥</div>
+      <strong>球隊名單</strong>
+      <small>球隊及球員介紹</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">📈</div>
+      <strong>攻守數據</strong>
+      <small>球員數據統計</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">🥇</div>
+      <strong>淘汰賽</strong>
+      <small>八強及冠軍賽</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">📢</div>
+      <strong>最新公告</strong>
+      <small>賽事消息及通知</small>
+    </div>
+
+    <div class="item">
+      <div class="icon">⚙️</div>
+      <strong>管理後台</strong>
+      <small>管理員專用</small>
+    </div>
+  </section>
+
+  <section class="notice">
+    <strong>📢 最新公告</strong>
+    <p>歡迎使用 BASKETBALL PRO 2.0 籃球賽事資訊平台。</p>
+  </section>
+
+</main>
+
+<footer>
+  BASKETBALL PRO 2.0 © 2026
+  <br><br>
+  Basketball Tournament Management System
+</footer>
+
+</body>
+</html>
