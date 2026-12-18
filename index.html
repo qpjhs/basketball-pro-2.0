@@ -163,10 +163,14 @@
 </div>
 
   <section class="grid">
-    <div class="item">
+    <div class="item"
+     onclick="openEventManagement()"
+     style="cursor:pointer;">
+
   <div class="icon">🏆</div>
   <strong>賽事資訊</strong>
   <small id="eventCardCount">讀取中...</small>
+
 </div>
 
     <div class="item">
@@ -309,7 +313,10 @@ async function loadEvents() {
     }
   }
 }
-
+// 開啟賽事管理
+function openEventManagement() {
+  alert("賽事管理功能即將開啟");
+}
 loadEvents();
 </script>
 </body>
