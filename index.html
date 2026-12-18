@@ -163,15 +163,11 @@
 </div>
 
   <section class="grid">
-    <div class="item"
-     onclick="openEventManagement()"
-     style="cursor:pointer;">
-
-  <div class="icon">🏆</div>
-  <strong>賽事資訊</strong>
-  <small id="eventCardCount">讀取中...</small>
-
-</div>
+    <div class="item">
+      <div class="icon">🏆</div>
+      <strong>賽事資訊</strong>
+      <small>賽事及年度管理</small>
+    </div>
 
     <div class="item">
       <div class="icon">📅</div>
@@ -226,72 +222,7 @@
     <strong>📢 最新公告</strong>
     <p>歡迎使用 BASKETBALL PRO 2.0 籃球賽事資訊平台。</p>
   </section>
-<!-- 賽事管理畫面 -->
-<section id="eventManagementPage"
-         style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
 
-  <button onclick="closeEventManagement()"
-          style="padding:10px 18px; cursor:pointer;">
-    ← 返回首頁
-  </button>
-
-  <h2>🏆 賽事管理</h2>
-
-  <p id="eventListStatus">正在載入賽事資料...</p>
-<button onclick="openAddEventForm()"
-        style="
-          background:#17365d;
-          color:white;
-          border:0;
-          padding:12px 22px;
-          border-radius:8px;
-          cursor:pointer;
-          margin:15px 0;
-        ">
-  ＋ 新增賽事
-</button>
-  <!-- 新增賽事表單 -->
-<div id="addEventForm"
-     style="display:none;background:white;padding:20px;border-radius:12px;margin:15px 0;">
-
-  <h3>新增賽事</h3>
-
-  <label>賽事名稱</label>
-  <input id="newEventName" type="text" placeholder="請輸入賽事名稱">
-
-  <br><br>
-
-  <label>開始日期</label>
-  <input id="newEventStart" type="date">
-
-  <br><br>
-
-  <label>結束日期</label>
-  <input id="newEventEnd" type="date">
-
-  <br><br>
-
-  <label>比賽地點</label>
-  <input id="newEventLocation" type="text" placeholder="請輸入比賽地點">
-
-  <br><br>
-
-  <label>賽事狀態</label>
-  <select id="newEventStatus">
-    <option value="準備中">準備中</option>
-    <option value="進行中">進行中</option>
-    <option value="已結束">已結束</option>
-  </select>
-
-  <br><br>
-
-  <button onclick="saveNewEvent()">儲存賽事</button>
-  <button onclick="closeAddEventForm()">取消</button>
-
-</div>
-  <div id="eventList"></div>
-
-</section>
 </main>
 
 <footer>
@@ -342,123 +273,25 @@ function apiRequest(action, params = {}) {
 }
   // 測試讀取賽事資料
 // 讀取賽事資料並顯示數量
-// 讀取賽事資料並更新首頁
-async function loadEventList() {
-  const countElement = document.getElementById("eventCount");
-  const cardCount = document.getElementById("eventCardCount");
-
-  try {
-    const result = await apiRequest("events");
-
+apiRequest("events")
+  .then(result => {
     console.log("賽事資料讀取成功：", result);
 
-    if (!result.success) {
-      throw new Error("賽事資料讀取失敗");
+    const countElement = document.getElementById("eventCount");
+
+    if (result.success && countElement) {
+      countElement.textContent = "目前共有 " + result.total + " 項賽事";
     }
-
-    const total = result.total || 0;
-
-    if (countElement) {
-      countElement.textContent = "目前共有 " + total + " 項賽事";
-    }
-
-    if (cardCount) {
-      cardCount.textContent = "目前管理 " + total + " 項賽事";
-    }
-
-  } catch (error) {
+  })
+  .catch(error => {
     console.error("賽事資料讀取失敗：", error);
+
+    const countElement = document.getElementById("eventCount");
 
     if (countElement) {
       countElement.textContent = "賽事資料讀取失敗";
     }
-
-    if (cardCount) {
-      cardCount.textContent = "暫時無法取得資料";
-    }
-  }
-}
-  // 載入賽事清單
-async function loadEventList() {
-  const list = document.getElementById("eventList");
-  const status = document.getElementById("eventListStatus");
-
-  if (!list) return;
-
-  list.innerHTML = "正在載入賽事資料...";
-  if (status) status.textContent = "正在載入賽事資料...";
-
-  try {
-    const result = await apiRequest("events");
-
-    if (!result.success) {
-      throw new Error("讀取賽事資料失敗");
-    }
-
-    if (!result.records || result.records.length === 0) {
-      list.innerHTML = "<p>目前沒有賽事資料。</p>";
-      if (status) status.textContent = "目前沒有賽事";
-      return;
-    }
-
-    list.innerHTML = result.records.map(event => `
-      <div style="background:white;padding:15px;margin:10px 0;border-radius:8px;">
-        <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
-        <p>開始日期：${event["開始日期"] || "未設定"}</p>
-        <p>結束日期：${event["結束日期"] || "未設定"}</p>
-        <p>比賽地點：${event["比賽地點"] || "未設定"}</p>
-      </div>
-    `).join("");
-
-    if (status) status.textContent = "共 " + result.records.length + " 項賽事";
-
-  } catch (error) {
-    console.error("賽事清單讀取失敗：", error);
-    list.innerHTML = "<p>賽事資料讀取失敗，請稍後再試。</p>";
-    if (status) status.textContent = "讀取失敗";
-  }
-}
-// 開啟賽事管理
-// 開啟賽事管理畫面
-function openEventManagement() {
-  document.getElementById("eventManagementPage").style.display = "block";
-
-  document.querySelector("main").style.display = "none";
-
-  loadEvents();
-}
-
-// 返回首頁
-function closeEventManagement() {
-  document.getElementById("eventManagementPage").style.display = "none";
-
-  document.querySelector("main").style.display = "block";
-}
-// 開啟賽事管理畫面
-function openEventManagement() {
-  document.getElementById("eventManagementPage").style.display = "block";
-
-  document.querySelector("main").style.display = "none";
-
-  loadEventList();
-}
-
-// 返回首頁
-function closeEventManagement() {
-  document.getElementById("eventManagementPage").style.display = "none";
-
-  document.querySelector("main").style.display = "block";
-}
-  // 開啟新增賽事表單
-function openAddEventForm() {
-  document.getElementById("addEventForm").style.display = "block";
-}
-
-// 關閉新增賽事表單
-function closeAddEventForm() {
-  document.getElementById("addEventForm").style.display = "none";
-}
-  loadEvents();
+  });
 </script>
 </body>
 </html>
