@@ -152,7 +152,15 @@
     <p>賽程、即時比分、戰績排名、球隊數據，一站掌握。</p>
   </section>
 
-  <div class="section-title">賽事管理平台</div>
+  <div class="section-title">
+  賽事管理平台
+  <span id="eventCount" style="
+    font-size:13px;
+    color:#28639b;
+    margin-left:10px;
+    font-weight:normal;
+  ">讀取中...</span>
+</div>
 
   <section class="grid">
     <div class="item">
@@ -264,12 +272,25 @@ function apiRequest(action, params = {}) {
   });
 }
   // 測試讀取賽事資料
+// 讀取賽事資料並顯示數量
 apiRequest("events")
   .then(result => {
     console.log("賽事資料讀取成功：", result);
+
+    const countElement = document.getElementById("eventCount");
+
+    if (result.success && countElement) {
+      countElement.textContent = "目前共有 " + result.total + " 項賽事";
+    }
   })
   .catch(error => {
     console.error("賽事資料讀取失敗：", error);
+
+    const countElement = document.getElementById("eventCount");
+
+    if (countElement) {
+      countElement.textContent = "賽事資料讀取失敗";
+    }
   });
 </script>
 </body>
