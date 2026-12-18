@@ -343,7 +343,7 @@ function apiRequest(action, params = {}) {
   // 測試讀取賽事資料
 // 讀取賽事資料並顯示數量
 // 讀取賽事資料並更新首頁
-async function loadEvents() {
+async function loadEventList() {
   const countElement = document.getElementById("eventCount");
   const cardCount = document.getElementById("eventCardCount");
 
@@ -379,7 +379,7 @@ async function loadEvents() {
   }
 }
   // 載入賽事清單
-async function loadEvents() {
+async function loadEventList() {
   const list = document.getElementById("eventList");
   const status = document.getElementById("eventListStatus");
 
