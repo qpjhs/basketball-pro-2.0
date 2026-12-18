@@ -226,7 +226,22 @@
     <strong>📢 最新公告</strong>
     <p>歡迎使用 BASKETBALL PRO 2.0 籃球賽事資訊平台。</p>
   </section>
+<!-- 賽事管理畫面 -->
+<section id="eventManagementPage"
+         style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
 
+  <button onclick="closeEventManagement()"
+          style="padding:10px 18px; cursor:pointer;">
+    ← 返回首頁
+  </button>
+
+  <h2>🏆 賽事管理</h2>
+
+  <p id="eventListStatus">正在載入賽事資料...</p>
+
+  <div id="eventList"></div>
+
+</section>
 </main>
 
 <footer>
@@ -314,10 +329,37 @@ async function loadEvents() {
   }
 }
 // 開啟賽事管理
+// 開啟賽事管理畫面
 function openEventManagement() {
-  alert("賽事管理功能即將開啟");
+  document.getElementById("eventManagementPage").style.display = "block";
+
+  document.querySelector("main").style.display = "none";
+
+  loadEventList();
 }
-loadEvents();
+
+// 返回首頁
+function closeEventManagement() {
+  document.getElementById("eventManagementPage").style.display = "none";
+
+  document.querySelector("main").style.display = "block";
+}
+// 開啟賽事管理畫面
+function openEventManagement() {
+  document.getElementById("eventManagementPage").style.display = "block";
+
+  document.querySelector("main").style.display = "none";
+
+  loadEventList();
+}
+
+// 返回首頁
+function closeEventManagement() {
+  document.getElementById("eventManagementPage").style.display = "none";
+
+  document.querySelector("main").style.display = "block";
+}
+  loadEvents();
 </script>
 </body>
 </html>
