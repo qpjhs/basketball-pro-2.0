@@ -164,10 +164,10 @@
 
   <section class="grid">
     <div class="item">
-      <div class="icon">🏆</div>
-      <strong>賽事資訊</strong>
-      <small>賽事及年度管理</small>
-    </div>
+  <div class="icon">🏆</div>
+  <strong>賽事資訊</strong>
+  <small id="eventCardCount">讀取中...</small>
+</div>
 
     <div class="item">
       <div class="icon">📅</div>
@@ -282,6 +282,11 @@ apiRequest("events")
     if (result.success && countElement) {
       countElement.textContent = "目前共有 " + result.total + " 項賽事";
     }
+  const cardCount = document.getElementById("eventCardCount");
+
+if (cardCount) {
+  cardCount.textContent = "目前管理 " + result.total + " 項賽事";
+}  
   })
   .catch(error => {
     console.error("賽事資料讀取失敗：", error);
