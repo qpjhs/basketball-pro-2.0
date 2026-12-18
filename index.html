@@ -232,6 +232,45 @@ const API_URL = "https://script.google.com/macros/s/AKfycby6eBaFwxUohROVKDiJl9PC
 
 console.log("BASKETBALL PRO 2.0 API 已設定");
 console.log("API URL:", API_URL);
+// API 資料讀取函式
+function apiRequest(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    const callbackName =
+      "basketballCallback_" + Date.now();
+
+    const script = document.createElement("script");
+
+    const query = new URLSearchParams({
+      action: action,
+      ...params,
+      callback: callbackName
+    });
+
+    script.src = API_URL + "?" + query.toString();
+
+    window[callbackName] = function(data) {
+      resolve(data);
+      delete window[callbackName];
+      script.remove();
+    };
+
+    script.onerror = function() {
+      reject(new Error("API 連線失敗"));
+      delete window[callbackName];
+      script.remove();
+    };
+
+    document.body.appendChild(script);
+  });
+}
+  // 測試讀取賽事資料
+apiRequest("events")
+  .then(result => {
+    console.log("賽事資料讀取成功：", result);
+  })
+  .catch(error => {
+    console.error("賽事資料讀取失敗：", error);
+  });
 </script>
 </body>
 </html>
