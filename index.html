@@ -238,7 +238,57 @@
   <h2>🏆 賽事管理</h2>
 
   <p id="eventListStatus">正在載入賽事資料...</p>
+<button onclick="openAddEventForm()"
+        style="
+          background:#17365d;
+          color:white;
+          border:0;
+          padding:12px 22px;
+          border-radius:8px;
+          cursor:pointer;
+          margin:15px 0;
+        ">
+  ＋ 新增賽事
+</button>
+  <!-- 新增賽事表單 -->
+<div id="addEventForm"
+     style="display:none;background:white;padding:20px;border-radius:12px;margin:15px 0;">
 
+  <h3>新增賽事</h3>
+
+  <label>賽事名稱</label>
+  <input id="newEventName" type="text" placeholder="請輸入賽事名稱">
+
+  <br><br>
+
+  <label>開始日期</label>
+  <input id="newEventStart" type="date">
+
+  <br><br>
+
+  <label>結束日期</label>
+  <input id="newEventEnd" type="date">
+
+  <br><br>
+
+  <label>比賽地點</label>
+  <input id="newEventLocation" type="text" placeholder="請輸入比賽地點">
+
+  <br><br>
+
+  <label>賽事狀態</label>
+  <select id="newEventStatus">
+    <option value="準備中">準備中</option>
+    <option value="進行中">進行中</option>
+    <option value="已結束">已結束</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="saveNewEvent()">儲存賽事</button>
+  <button onclick="closeAddEventForm()">取消</button>
+
+</div>
   <div id="eventList"></div>
 
 </section>
@@ -358,6 +408,15 @@ function closeEventManagement() {
   document.getElementById("eventManagementPage").style.display = "none";
 
   document.querySelector("main").style.display = "block";
+}
+  // 開啟新增賽事表單
+function openAddEventForm() {
+  document.getElementById("addEventForm").style.display = "block";
+}
+
+// 關閉新增賽事表單
+function closeAddEventForm() {
+  document.getElementById("addEventForm").style.display = "none";
 }
   loadEvents();
 </script>
