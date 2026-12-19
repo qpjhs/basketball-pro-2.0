@@ -293,7 +293,7 @@
 ================================= */
 
 const API_URL = "https://script.google.com/macros/s/AKfycby6eBaFwxUohROVKDiJl9PCKBCBEm80ZOTIIqXMXIck6Z4kOGMFmPubcJW569VD_wEKGg/exec";
-
+let currentEvents = [];
 console.log("BASKETBALL PRO 2.0 API 已設定");
 console.log("API URL:", API_URL);
 // API 資料讀取函式
@@ -361,7 +361,7 @@ async function loadEventList() {
     if (!result.success) {
       throw new Error(result.message || "讀取失敗");
     }
-
+currentEvents = result.records;
     if (!result.records || result.records.length === 0) {
       status.textContent = "目前沒有賽事資料";
       return;
@@ -403,6 +403,42 @@ function closeAddEventForm() {
   document.getElementById("addEventForm").style.display = "none";
 }
 // 儲存新增賽事
+  // 開啟編輯賽事表單
+function editEvent(eventId) {
+  const event = currentEvents.find(item =>
+    String(item["賽事編號"]) === String(eventId)
+  );
+
+  if (!event) {
+    alert("找不到這筆賽事資料");
+    return;
+  }
+
+  document.getElementById("editEventId").value =
+    event["賽事編號"];
+
+  document.getElementById("editEventName").value =
+    event["賽事名稱"] || "";
+
+  document.getElementById("editEventStart").value =
+    event["開始日期"] || "";
+
+  document.getElementById("editEventEnd").value =
+    event["結束日期"] || "";
+
+  document.getElementById("editEventLocation").value =
+    event["比賽地點"] || "";
+
+  document.getElementById("editEventStatus").value =
+    event["賽事狀態"] || "準備中";
+
+  document.getElementById("editEventForm").style.display = "block";
+}
+
+// 關閉編輯賽事表單
+function closeEditEventForm() {
+  document.getElementById("editEventForm").style.display = "none";
+}
 async function saveNewEvent() {
   const eventName = document.getElementById("newEventName").value.trim();
 
