@@ -389,6 +389,15 @@ async function loadEventList() {
     status.textContent = "賽事資料讀取失敗：" + error.message;
   }
 }  
+  // 開啟新增賽事表單
+function openAddEventForm() {
+  document.getElementById("addEventForm").style.display = "block";
+}
+
+// 關閉新增賽事表單
+function closeAddEventForm() {
+  document.getElementById("addEventForm").style.display = "none";
+}
 </script>
 </body>
 </html>
