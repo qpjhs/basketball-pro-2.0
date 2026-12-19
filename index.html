@@ -466,7 +466,47 @@ function editEvent(eventId) {
 
   document.getElementById("editEventForm").style.display = "block";
 }
+// 關閉編輯賽事表單
+function closeEditEventForm() {
+  document.getElementById("editEventForm").style.display = "none";
+}
 
+// 儲存修改賽事
+async function saveEditEvent() {
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號");
+    return;
+  }
+
+  const params = {
+    op: "update",
+    token: token,
+    id: document.getElementById("editEventId").value,
+    "賽事名稱": document.getElementById("editEventName").value.trim(),
+    "開始日期": document.getElementById("editEventStart").value,
+    "結束日期": document.getElementById("editEventEnd").value,
+    "比賽地點": document.getElementById("editEventLocation").value.trim(),
+    "賽事狀態": document.getElementById("editEventStatus").value
+  };
+
+  try {
+    const result = await apiRequest("events", params);
+
+    if (!result.success) {
+      throw new Error(result.message || "修改失敗");
+    }
+
+    alert("賽事修改成功！");
+    closeEditEventForm();
+    await loadEventList();
+
+  } catch (error) {
+    console.error("修改賽事失敗：", error);
+    alert("修改失敗：" + error.message);
+  }
+}
 // 關閉編輯賽事表單
 function closeEditEventForm() {
   document.getElementById("editEventForm").style.display = "none";
