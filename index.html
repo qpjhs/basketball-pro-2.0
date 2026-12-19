@@ -167,6 +167,9 @@
       <div class="item"
      onclick="openEventManagement()"
      style="cursor:pointer;">
+  <div class="item"
+     onclick="openEventManagement()"
+     style="cursor:pointer;">
   <div class="icon">🏆</div>
   <strong>賽事資訊</strong>
   <small>賽事及年度管理</small>
@@ -326,36 +329,23 @@ function apiRequest(action, params = {}) {
   });
 }
   // 開啟賽事管理
+// 開啟賽事管理
 function openEventManagement() {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
   document.getElementById("eventManagementPage").style.display = "block";
-  document.querySelector("main").style.display = "none";
 }
 
 // 返回首頁
 function closeEventManagement() {
   document.getElementById("eventManagementPage").style.display = "none";
-  document.querySelector("main").style.display = "block";
+
+  document.querySelector(".hero").style.display = "block";
+  document.querySelector(".section-title").style.display = "block";
+  document.querySelector(".grid").style.display = "grid";
 }
-  // 測試讀取賽事資料
-// 讀取賽事資料並顯示數量
-apiRequest("events")
-  .then(result => {
-    console.log("賽事資料讀取成功：", result);
-
-    const countElement = document.getElementById("eventCount");
-
-    if (result.success && countElement) {
-      countElement.textContent = "目前共有 " + result.total + " 項賽事";
-    }
-  })
-  .catch(error => {
-    console.error("賽事資料讀取失敗：", error);
-
-    const countElement = document.getElementById("eventCount");
-
-    if (countElement) {
-      countElement.textContent = "賽事資料讀取失敗";
-    }
   });
 </script>
 </body>
