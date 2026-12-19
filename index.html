@@ -275,7 +275,39 @@
     <button onclick="closeAddEventForm()">取消</button>
 
   </div>
+<!-- 編輯賽事表單 -->
+<div id="editEventForm"
+     style="display:none; margin-top:20px; padding:20px; border:1px solid #2563eb; border-radius:12px;">
 
+  <h3>編輯賽事</h3>
+
+  <input id="editEventId" type="hidden">
+
+  <p>賽事名稱</p>
+  <input id="editEventName" type="text">
+
+  <p>開始日期</p>
+  <input id="editEventStart" type="date">
+
+  <p>結束日期</p>
+  <input id="editEventEnd" type="date">
+
+  <p>比賽地點</p>
+  <input id="editEventLocation" type="text">
+
+  <p>賽事狀態</p>
+  <select id="editEventStatus">
+    <option value="準備中">準備中</option>
+    <option value="進行中">進行中</option>
+    <option value="已結束">已結束</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="saveEditEvent()">儲存修改</button>
+  <button onclick="closeEditEventForm()">取消</button>
+
+</div>
   <div id="eventList" style="margin-top:20px;"></div>
 
 </section>
