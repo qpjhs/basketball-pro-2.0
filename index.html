@@ -630,6 +630,7 @@ console.log("收到登入回傳訊息", event.origin, event.data);
 document.getElementById("adminLoginButton").textContent =
   "管理員：" + result.adminName;
     document.getElementById("adminAddEventButton").style.display = "inline-block";
+  loadEventList();
     message.textContent = "登入成功：" + result.adminName;
     message.style.color = "green";
   } else {
