@@ -494,5 +494,32 @@ async function saveNewEvent() {
 
 <!-- 登入結果接收框架 -->
 <iframe name="adminLoginFrame" style="display:none;"></iframe>
+    <script>
+window.addEventListener("message", function(event) {
+  if (event.origin !== "https://script.google.com" &&
+    event.origin !== "https://script.googleusercontent.com") {
+    return;
+  }
+
+  if (!event.data || event.data.type !== "QP_ADMIN_LOGIN_RESULT") {
+    return;
+  }
+
+  const result = event.data.payload;
+  const message = document.getElementById("adminLoginMessage");
+
+  if (result.success) {
+    sessionStorage.setItem("qp_admin_token", result.token);
+    sessionStorage.setItem("qp_admin_name", result.adminName);
+    sessionStorage.setItem("qp_admin_permission", result.permission);
+
+    message.textContent = "登入成功：" + result.adminName;
+    message.style.color = "green";
+  } else {
+    message.textContent = result.message || "登入失敗";
+    message.style.color = "red";
+  }
+});
+</script>
       </body>
 </html>
