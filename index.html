@@ -623,7 +623,8 @@ console.log("收到登入回傳訊息", event.origin, event.data);
     sessionStorage.setItem("qp_admin_token", result.token);
     sessionStorage.setItem("qp_admin_name", result.adminName);
     sessionStorage.setItem("qp_admin_permission", result.permission);
-
+document.getElementById("adminLoginButton").textContent =
+  "管理員：" + result.adminName;
     message.textContent = "登入成功：" + result.adminName;
     message.style.color = "green";
   } else {
