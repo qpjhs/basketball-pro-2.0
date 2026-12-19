@@ -547,9 +547,13 @@ async function saveNewEvent() {
 </script>
 <!-- 管理員登入按鈕 -->
 <div style="position:fixed;top:15px;right:20px;z-index:9999;">
-  <button onclick="document.getElementById('adminLoginPanel').style.display='flex'">
+  <button
+    id="adminLoginButton"
+    onclick="document.getElementById('adminLoginPanel').style.display='flex'">
     管理員登入
   </button>
+
+  <span id="adminLoginStatus" style="margin-left:8px;color:green;"></span>
 </div>
 
 <!-- 管理員登入視窗 -->
