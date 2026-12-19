@@ -457,9 +457,10 @@ async function saveNewEvent() {
     <form
   id="adminLoginForm"
   method="POST"
-  action="https://script.google.com/macros/s/AKfycby6eBaFwxUohROVKDiJl9PCKBCBEm80ZOTIIqXMXIck6Z4kOGMFmPubcJW569VD_wEKGg/exec&quot;
+  action="https://script.google.com/macros/s/AKfycby6eBaFwxUohROVKDiJl9PCKBCBEm80ZOTIIqXMXIck6Z4kOGMFmPubcJW569VD_wEKGg/exec;
   target="adminLoginFrame"
 >
+      <input type="hidden" name="action" value="login">
       <input
         type="text"
         name="account"
