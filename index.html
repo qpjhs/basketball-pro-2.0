@@ -611,7 +611,7 @@ window.addEventListener("message", function(event) {
   if (!event.data || event.data.type !== "QP_ADMIN_LOGIN_RESULT") {
     return;
   }
-console.log("收到登入回傳訊息", event.origin, event.,data);
+console.log("收到登入回傳訊息", event.origin, event.data);
   const result = event.data.payload;
   const message = document.getElementById("adminLoginMessage");
 
