@@ -327,6 +327,7 @@ function apiRequest(action, params = {}) {
     document.body.appendChild(script);
   });
 }
+  
   // 開啟賽事管理
 // 開啟賽事管理
 function openEventManagement() {
@@ -376,10 +377,13 @@ async function loadEventList() {
       item.style.borderRadius = "8px";
 
       item.innerHTML = `
-        <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
-        <p>地點：${event["比賽地點"] || "未設定"}</p>
-        <p>狀態：${event["賽事狀態"] || "未設定"}</p>
-      `;
+  <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
+  <p>地點：${event["比賽地點"] || "未設定"}</p>
+  <p>狀態：${event["賽事狀態"] || "未設定"}</p>
+  <button onclick="editEvent('${event["賽事編號"]}')">
+    編輯賽事
+  </button>
+`;
 
       list.appendChild(item);
     });
@@ -433,5 +437,56 @@ async function saveNewEvent() {
   }
 }
 </script>
-</body>
+<!-- 管理員登入按鈕 -->
+<div style="position:fixed;top:15px;right:20px;z-index:9999;">
+  <button onclick="document.getElementById('adminLoginPanel').style.display='flex'">
+    管理員登入
+  </button>
+</div>
+
+<!-- 管理員登入視窗 -->
+<div id="adminLoginPanel"
+     style="display:none;position:fixed;inset:0;background:#0009;
+     z-index:10000;align-items:center;justify-content:center;">
+
+  <div style="background:white;padding:25px;border-radius:12px;
+       width:300px;max-width:90%;">
+
+    <h3>管理員登入</h3>
+
+    <form id="adminLoginForm">
+      <input
+        type="text"
+        name="account"
+        id="adminAccount"
+        placeholder="登入帳號"
+        required
+        style="width:100%;padding:10px;margin:8px 0;box-sizing:border-box;"
+      >
+
+      <input
+        type="password"
+        name="password"
+        id="adminPassword"
+        placeholder="登入密碼"
+        required
+        style="width:100%;padding:10px;margin:8px 0;box-sizing:border-box;"
+      >
+
+      <button type="submit" style="width:100%;padding:10px;">
+        登入
+      </button>
+    </form>
+
+    <p id="adminLoginMessage"></p>
+
+    <button onclick="document.getElementById('adminLoginPanel').style.display='none'">
+      關閉
+    </button>
+  </div>
+</div>
+
+<!-- 登入結果接收框架 -->
+<iframe name="adminLoginFrame" style="display:none;"></iframe>
+      </body>
 </html>
