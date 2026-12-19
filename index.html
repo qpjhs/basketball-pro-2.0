@@ -548,6 +548,26 @@ async function saveNewEvent() {
     alert("新增失敗：" + error.message);
   }
 }
+// 管理員登出
+function adminLogout() {
+  sessionStorage.removeItem("qp_admin_token");
+  sessionStorage.removeItem("qp_admin_name");
+  sessionStorage.removeItem("qp_admin_permission");
+
+  document.getElementById("adminLoginButton").textContent = "管理員登入";
+
+  document.getElementById("adminLogoutButton").style.display = "none";
+  document.getElementById("adminAddEventButton").style.display = "none";
+
+  document.getElementById("adminLoginStatus").textContent = "";
+
+  document.getElementById("addEventForm").style.display = "none";
+  document.getElementById("editEventForm").style.display = "none";
+
+  loadEventList();
+
+  alert("已成功登出管理員帳號");
+}
 </script>
 <!-- 管理員登入按鈕 -->
 <div style="position:fixed;top:15px;right:20px;z-index:9999;">
@@ -636,7 +656,9 @@ console.log("收到登入回傳訊息", event.origin, event.data);
 document.getElementById("adminLoginButton").textContent =
   "管理員：" + result.adminName;
     document.getElementById("adminAddEventButton").style.display = "inline-block";
-  loadEventList();
+document.getElementById("adminLogoutButton").style.display = "inline-block";
+document.getElementById("adminLoginStatus").textContent = "已登入：" + result.adminName;
+    loadEventList();
     message.textContent = "登入成功：" + result.adminName;
     message.style.color = "green";
   } else {
