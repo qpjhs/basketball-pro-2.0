@@ -346,6 +346,49 @@ function closeEventManagement() {
   document.querySelector(".section-title").style.display = "block";
   document.querySelector(".grid").style.display = "grid";
 }
+// 讀取並顯示賽事清單
+async function loadEventList() {
+  const status = document.getElementById("eventListStatus");
+  const list = document.getElementById("eventList");
+
+  status.textContent = "正在載入賽事資料...";
+  list.innerHTML = "";
+
+  try {
+    const result = await apiRequest("events");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    if (!result.records || result.records.length === 0) {
+      status.textContent = "目前沒有賽事資料";
+      return;
+    }
+
+    status.textContent = "目前共有 " + result.records.length + " 項賽事";
+
+    result.records.forEach(event => {
+      const item = document.createElement("div");
+      item.style.padding = "15px";
+      item.style.margin = "10px 0";
+      item.style.background = "#f3f6fa";
+      item.style.borderRadius = "8px";
+
+      item.innerHTML = `
+        <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
+        <p>地點：${event["比賽地點"] || "未設定"}</p>
+        <p>狀態：${event["賽事狀態"] || "未設定"}</p>
+      `;
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("賽事清單讀取失敗：", error);
+    status.textContent = "賽事資料讀取失敗：" + error.message;
+  }
+}  
 </script>
 </body>
 </html>
