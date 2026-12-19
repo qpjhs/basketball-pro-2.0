@@ -496,7 +496,7 @@ async function saveNewEvent() {
     <script>
 window.addEventListener("message", function(event) {
   if (event.origin !== "https://script.google.com" &&
-    event.origin !== "https://script.googleusercontent.com") {
+    !event.origin.endsWith(".googleusercontent.com")) {
     return;
   }
 
