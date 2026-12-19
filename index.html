@@ -412,9 +412,11 @@ currentEvents = result.records;
   <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
   <p>地點：${event["比賽地點"] || "未設定"}</p>
   <p>狀態：${event["賽事狀態"] || "未設定"}</p>
+  ${sessionStorage.getItem("qp_admin_token") ? `
   <button onclick="editEvent('${event["賽事編號"]}')">
     編輯賽事
   </button>
+` : ""}
 `;
 
       list.appendChild(item);
