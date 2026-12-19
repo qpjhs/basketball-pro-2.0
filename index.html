@@ -9,7 +9,6 @@
     * {
       box-sizing: border-box;
     }
-
     body {
       margin: 0;
       font-family: Arial, "Noto Sans TC", sans-serif;
@@ -336,6 +335,7 @@ function openEventManagement() {
   document.querySelector(".grid").style.display = "none";
 
   document.getElementById("eventManagementPage").style.display = "block";
+  loadEventList();
 }
 
 // 返回首頁
