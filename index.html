@@ -731,6 +731,20 @@ async function loadTeamList() {
         });
 
         item.appendChild(editButton);
+        // 刪除球隊按鈕
+const deleteButton = document.createElement("button");
+
+deleteButton.textContent = "刪除球隊";
+deleteButton.style.marginTop = "10px";
+deleteButton.style.marginLeft = "8px";
+deleteButton.style.padding = "8px 16px";
+deleteButton.style.cursor = "pointer";
+
+deleteButton.addEventListener("click", function() {
+  deleteTeam(team["球隊編號"], team["球隊名稱"]);
+});
+
+item.appendChild(deleteButton);
       }
 
       list.appendChild(item);
