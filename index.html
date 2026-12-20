@@ -362,7 +362,38 @@
           style="display:none; padding:10px 18px;">
     ＋ 新增球隊
   </button>
+<!-- 新增球隊表單 -->
+<div id="addTeamForm" style="display:none; margin-top:20px; padding:20px; background:#f3f6fa; border-radius:10px;">
 
+  <h3>新增球隊</h3>
+
+  <label>所屬賽事編號</label>
+  <input id="teamEventId" type="text" placeholder="例如 EVENT001">
+
+  <label>球隊名稱</label>
+  <input id="teamName" type="text" placeholder="請輸入球隊名稱">
+
+  <label>球隊簡稱</label>
+  <input id="teamShortName" type="text" placeholder="請輸入球隊簡稱">
+
+  <label>球隊 LOGO 網址</label>
+  <input id="teamLogo" type="text" placeholder="請輸入 LOGO 網址">
+
+  <label>組別</label>
+  <input id="teamGroup" type="text" placeholder="例如：國中男子組">
+
+  <label>教練姓名</label>
+  <input id="teamCoach" type="text" placeholder="請輸入教練姓名">
+
+  <label>備註</label>
+  <input id="teamNote" type="text" placeholder="選填">
+
+  <br><br>
+
+  <button onclick="saveNewTeam()">儲存球隊</button>
+  <button onclick="closeAddTeamForm()">取消</button>
+
+</div>
   <div id="teamList" style="margin-top:20px;"></div>
 
 </section>
