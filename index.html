@@ -394,6 +394,40 @@
   <button onclick="closeAddTeamForm()">取消</button>
 
 </div>
+  <!-- 編輯球隊表單 -->
+<div id="editTeamForm" style="display:none; margin-top:20px; padding:20px; background:#fff4e5; border-radius:10px;">
+
+  <h3>編輯球隊資料</h3>
+
+  <input id="editTeamId" type="hidden">
+
+  <label>所屬賽事編號</label>
+  <input id="editTeamEventId" type="text">
+
+  <label>球隊名稱</label>
+  <input id="editTeamName" type="text">
+
+  <label>球隊簡稱</label>
+  <input id="editTeamShortName" type="text">
+
+  <label>球隊 LOGO 網址</label>
+  <input id="editTeamLogo" type="text">
+
+  <label>組別</label>
+  <input id="editTeamGroup" type="text">
+
+  <label>教練姓名</label>
+  <input id="editTeamCoach" type="text">
+
+  <label>備註</label>
+  <input id="editTeamNote" type="text">
+
+  <br><br>
+
+  <button onclick="saveTeamEdit()">儲存修改</button>
+  <button onclick="closeTeamEditForm()">取消</button>
+
+</div>
   <div id="teamList" style="margin-top:20px;"></div>
 
 </section>
