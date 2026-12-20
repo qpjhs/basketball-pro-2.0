@@ -476,6 +476,27 @@ function openAddTeamForm() {
 function closeAddTeamForm() {
   document.getElementById("addTeamForm").style.display = "none";
 }
+  // 編輯球隊
+async function editTeam(teamId) {
+
+  const result = await apiRequest("teams");
+
+  if (!result.success) {
+    alert("讀取球隊資料失敗");
+    return;
+  }
+
+  const team = result.records.find(
+    item => item["球隊編號"] === teamId
+  );
+
+  if (!team) {
+    alert("找不到這支球隊");
+    return;
+  }
+
+  alert("已找到球隊：" + team["球隊名稱"]);
+}
 // 返回管理後台
 function closeTeamManagement() {
   document.getElementById("teamManagementPage").style.display = "none";
@@ -593,6 +614,22 @@ async function loadTeamList() {
         <p>組別：${team["組別"] || "未設定"}</p>
         <p>教練：${team["教練姓名"] || "未設定"}</p>
       `;
+
+      // 只有管理員登入後才顯示編輯按鈕
+      if (sessionStorage.getItem("qp_admin_token")) {
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "編輯球隊";
+        editButton.style.marginTop = "10px";
+        editButton.style.padding = "8px 16px";
+        editButton.style.cursor = "pointer";
+
+        editButton.addEventListener("click", function() {
+          editTeam(team["球隊編號"]);
+        });
+
+        item.appendChild(editButton);
+      }
 
       list.appendChild(item);
     });
