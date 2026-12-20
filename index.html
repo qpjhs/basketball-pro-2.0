@@ -595,7 +595,36 @@ async function saveTeamEdit() {
     alert("修改失敗：" + error.message);
   }
 }
-// 關閉編輯球隊表單
+// 刪除球隊
+async function deleteTeam(teamId, teamName) {
+
+  if (!confirm("確定要刪除球隊「" + teamName + "」嗎？\n此操作無法復原！")) {
+    return;
+  }
+
+  const params = {
+    op: "delete",
+    id: teamId,
+    token: sessionStorage.getItem("qp_admin_token")
+  };
+
+  try {
+    const result = await apiRequest("teams", params);
+
+    if (!result.success) {
+      throw new Error(result.message || "刪除失敗");
+    }
+
+    alert("球隊刪除成功！");
+
+    await loadTeamList();
+
+  } catch (error) {
+    console.error("球隊刪除失敗：", error);
+    alert("刪除失敗：" + error.message);
+  }
+}
+  // 關閉編輯球隊表單
 function closeTeamEditForm() {
   document.getElementById("editTeamForm").style.display = "none";
 }
