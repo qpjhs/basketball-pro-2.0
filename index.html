@@ -467,7 +467,15 @@ function openTeamManagement() {
 
   loadTeamList();
 }
+// 開啟新增球隊表單
+function openAddTeamForm() {
+  document.getElementById("addTeamForm").style.display = "block";
+}
 
+// 關閉新增球隊表單
+function closeAddTeamForm() {
+  document.getElementById("addTeamForm").style.display = "none";
+}
 // 返回管理後台
 function closeTeamManagement() {
   document.getElementById("teamManagementPage").style.display = "none";
