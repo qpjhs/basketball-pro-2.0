@@ -426,6 +426,14 @@ function openManagementDashboard() {
 function openTeamManagement() {
   document.getElementById("managementDashboardPage").style.display = "none";
   document.getElementById("teamManagementPage").style.display = "block";
+
+  const addButton = document.getElementById("adminAddTeamButton");
+
+  addButton.style.display =
+    sessionStorage.getItem("qp_admin_token")
+      ? "inline-block"
+      : "none";
+
   loadTeamList();
 }
 
