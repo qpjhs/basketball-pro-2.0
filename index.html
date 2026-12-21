@@ -1001,9 +1001,27 @@ if (teamResult.success && teamResult.records) {
       item.style.background = "#f3f6fa";
       item.style.borderRadius = "8px";
 
-      const name = document.createElement("strong");
-      name.textContent = player["球員姓名"] || "未命名球員";
-      item.appendChild(name);
+      // 球員照片
+const photoUrl = player["球員照片"];
+
+if (photoUrl && photoUrl.startsWith("https://")) {
+  const photo = document.createElement("img");
+  photo.src = photoUrl;
+  photo.alt = player["球員姓名"] || "球員照片";
+  photo.style.width = "90px";
+  photo.style.height = "90px";
+  photo.style.objectFit = "cover";
+  photo.style.borderRadius = "10px";
+  photo.style.display = "block";
+  photo.style.marginBottom = "8px";
+
+  item.appendChild(photo);
+}
+
+// 球員姓名
+const name = document.createElement("strong");
+name.textContent = player["球員姓名"] || "未命名球員";
+item.appendChild(name);
 const teamName = teamMap[player["所屬球隊編號"]] || "未指定球隊";
 
 const teamInfo = document.createElement("p");
