@@ -933,6 +933,28 @@ if (teamEventSelect) {
     status.textContent = "賽事資料讀取失敗：" + error.message;
   }
 }  
+  // 首頁賽事數量
+async function loadHomeEventCount() {
+  const count = document.getElementById("eventCount");
+
+  if (!count) return;
+
+  try {
+    const result = await apiRequest("events");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    const total = result.records ? result.records.length : 0;
+    count.textContent = "目前共有 " + total + " 項賽事";
+
+  } catch (error) {
+    console.error("首頁賽事數量讀取失敗：", error);
+    count.textContent = "賽事資料讀取失敗";
+  }
+}
+  loadHomeEventCount();
   // 讀取並顯示球隊清單
 async function loadTeamList() {
   const status = document.getElementById("teamListStatus");
