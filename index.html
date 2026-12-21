@@ -927,7 +927,30 @@ async function loadPlayerList() {
         "｜位置：" + (player["位置"] || "未設定");
 
       item.appendChild(details);
+if (sessionStorage.getItem("qp_admin_token")) {
+  const editButton = document.createElement("button");
+  editButton.textContent = "編輯";
 
+  editButton.onclick = function() {
+    editPlayer(player["球員編號"]);
+  };
+
+  item.appendChild(editButton);
+  const deleteButton = document.createElement("button");
+deleteButton.textContent = "刪除";
+deleteButton.style.marginLeft = "8px";
+deleteButton.style.background = "#dc3545";
+deleteButton.style.color = "white";
+
+deleteButton.onclick = function() {
+  deletePlayer(
+    player["球員編號"],
+    player["球員姓名"]
+  );
+};
+
+item.appendChild(deleteButton);
+}
       list.appendChild(item);
     });
 
@@ -1004,6 +1027,89 @@ async function saveNewPlayer() {
   } catch (error) {
     console.error("新增球員失敗：", error);
     alert("新增失敗：" + error.message);
+  }
+}
+  // 開啟編輯球員資料
+async function editPlayer(playerId) {
+  try {
+    const result = await apiRequest("players");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    const player = result.records.find(
+      item => String(item["球員編號"]) === String(playerId)
+    );
+
+    if (!player) {
+      alert("找不到這位球員");
+      return;
+    }
+
+    document.getElementById("editPlayerId").value = player["球員編號"] || "";
+    document.getElementById("editPlayerTeamId").value = player["所屬球隊編號"] || "";
+    document.getElementById("editPlayerName").value = player["球員姓名"] || "";
+    document.getElementById("editPlayerNumber").value = player["背號"] || "";
+    document.getElementById("editPlayerGrade").value = player["年級"] || "";
+    document.getElementById("editPlayerHeight").value = player["身高"] || "";
+    document.getElementById("editPlayerPosition").value = player["位置"] || "";
+    document.getElementById("editPlayerPhoto").value = player["球員照片"] || "";
+    document.getElementById("editPlayerNote").value = player["備註"] || "";
+
+    document.getElementById("editPlayerForm").style.display = "block";
+    document.getElementById("addPlayerForm").style.display = "none";
+
+    document.getElementById("editPlayerForm").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } catch (error) {
+    alert("讀取球員資料失敗：" + error.message);
+  }
+}
+
+// 關閉編輯球員表單
+function closePlayerEditForm() {
+  document.getElementById("editPlayerForm").style.display = "none";
+}
+ // 儲存修改球員資料
+async function savePlayerEdit() {
+  const playerId = document.getElementById("editPlayerId").value;
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號");
+    return;
+  }
+
+  const params = {
+    op: "update",
+    id: playerId,
+    token: token,
+    "所屬球隊編號": document.getElementById("editPlayerTeamId").value.trim(),
+    "球員姓名": document.getElementById("editPlayerName").value.trim(),
+    "背號": document.getElementById("editPlayerNumber").value.trim(),
+    "年級": document.getElementById("editPlayerGrade").value.trim(),
+    "身高": document.getElementById("editPlayerHeight").value.trim(),
+    "位置": document.getElementById("editPlayerPosition").value.trim(),
+    "球員照片": document.getElementById("editPlayerPhoto").value.trim(),
+    "備註": document.getElementById("editPlayerNote").value.trim()
+  };
+
+  try {
+    const result = await apiRequest("players", params);
+
+    if (!result.success) {
+      throw new Error(result.message || "修改失敗");
+    }
+
+    alert("球員資料修改成功！");
+    closePlayerEditForm();
+    await loadPlayerList();
+
+  } catch (error) {
+    alert("修改失敗：" + error.message);
   }
 }
   // 開啟新增賽事表單
