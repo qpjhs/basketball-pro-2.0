@@ -1066,6 +1066,24 @@ function adminLogout() {
 
   alert("已成功登出管理員帳號");
 }
+// 開啟球員管理
+function openPlayerManagement() {
+  document.getElementById("managementDashboardPage").style.display = "none";
+  document.getElementById("playerManagementPage").style.display = "block";
+
+  const addButton = document.getElementById("adminAddPlayerButton");
+
+  addButton.style.display =
+    sessionStorage.getItem("qp_admin_token")
+      ? "inline-block"
+      : "none";
+}
+
+// 返回管理後台
+function closePlayerManagement() {
+  document.getElementById("playerManagementPage").style.display = "none";
+  document.getElementById("managementDashboardPage").style.display = "block";
+}
 </script>
 <!-- 管理員登入按鈕 -->
 <div style="position:fixed;top:15px;right:20px;z-index:9999;">
