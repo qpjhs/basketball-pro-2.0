@@ -902,7 +902,15 @@ async function loadPlayerList() {
     if (!result.success) {
       throw new Error(result.message || "讀取失敗");
     }
+const teamResult = await apiRequest("teams");
 
+const teamMap = {};
+
+if (teamResult.success && teamResult.records) {
+  teamResult.records.forEach(team => {
+    teamMap[team["球隊編號"]] = team["球隊名稱"];
+  });
+}
     if (!result.records || result.records.length === 0) {
       status.textContent = "目前沒有球員資料";
       return;
