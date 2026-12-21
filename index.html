@@ -936,6 +936,15 @@ async function loadPlayerList() {
     status.textContent = "球員資料讀取失敗：" + error.message;
   }
 }
+  // 開啟新增球員表單
+function openAddPlayerForm() {
+  document.getElementById("addPlayerForm").style.display = "block";
+}
+
+// 關閉新增球員表單
+function closeAddPlayerForm() {
+  document.getElementById("addPlayerForm").style.display = "none";
+}
   // 開啟新增賽事表單
 function openAddEventForm() {
   document.getElementById("addEventForm").style.display = "block";
