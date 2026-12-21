@@ -1112,6 +1112,39 @@ async function savePlayerEdit() {
     alert("修改失敗：" + error.message);
   }
 }
+// 刪除球員
+async function deletePlayer(playerId, playerName) {
+  const confirmed = confirm(
+    "確定要刪除球員「" + playerName + "」嗎？\n此操作無法復原！"
+  );
+
+  if (!confirmed) return;
+
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號");
+    return;
+  }
+
+  try {
+    const result = await apiRequest("players", {
+      op: "delete",
+      id: playerId,
+      token: token
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "刪除失敗");
+    }
+
+    alert("球員刪除成功！");
+    await loadPlayerList();
+
+  } catch (error) {
+    alert("刪除失敗：" + error.message);
+  }
+}
   // 開啟新增賽事表單
 function openAddEventForm() {
   document.getElementById("addEventForm").style.display = "block";
