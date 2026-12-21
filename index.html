@@ -1006,10 +1006,12 @@ const photoUrl = player["球員照片"];
 
 if (photoUrl && photoUrl.startsWith("https://")) {
   const photo = document.createElement("img");
-  photo.src = photoUrl.replace(
-"https://drive.google.com/uc?export=view&id=",
-"https://drive.usercontent.google.com/download?id="
-) + "&export=view";
+  const fileId = photoUrl.split("id=")[1];
+
+photo.src =
+"https://drive.google.com/thumbnail?id=" +
+fileId +
+"&sz=w400";
   photo.alt = player["球員姓名"] || "球員照片";
   photo.style.width = "90px";
   photo.style.height = "90px";
