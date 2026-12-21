@@ -1467,9 +1467,24 @@ window.addEventListener("message", function(event) {
     return;
   }
 
-  if (!event.data || event.data.type !== "QP_ADMIN_LOGIN_RESULT") {
-    return;
-  }
+  if (
+  !event.data ||
+  (
+    event.data.type !== "QP_ADMIN_LOGIN_RESULT" &&
+    event.data.type !== "QP_PLAYER_PHOTO_RESULT"
+  )
+) {
+  return;
+}
+
+if (event.data.type === "QP_PLAYER_PHOTO_RESULT") {
+  window.dispatchEvent(
+    new CustomEvent("qp-player-photo-result", {
+      detail: event.data.payload
+    })
+  );
+  return;
+}
 console.log("收到登入回傳訊息", event.origin, event.data);
   const result = event.data.payload;
   const message = document.getElementById("adminLoginMessage");
