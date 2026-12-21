@@ -373,8 +373,10 @@
 
   <h3>新增球隊</h3>
 
-  <label>所屬賽事編號</label>
-  <input id="teamEventId" type="text" placeholder="例如 EVENT001">
+  <label>所屬賽事</label>
+<select id="teamEventId">
+  <option value="">請選擇賽事</option>
+</select>
 
   <label>球隊名稱</label>
   <input id="teamName" type="text" placeholder="請輸入球隊名稱">
@@ -853,6 +855,20 @@ async function loadEventList() {
       throw new Error(result.message || "讀取失敗");
     }
 currentEvents = result.records;
+    // 自動載入新增球隊的賽事下拉選單
+const teamEventSelect = document.getElementById("teamEventId");
+
+if (teamEventSelect) {
+  teamEventSelect.innerHTML =
+    '<option value="">請選擇賽事</option>';
+
+  result.records.forEach(event => {
+    const option = document.createElement("option");
+    option.value = event["賽事編號"];
+    option.textContent = event["賽事名稱"];
+    teamEventSelect.appendChild(option);
+  });
+}
     if (!result.records || result.records.length === 0) {
       status.textContent = "目前沒有賽事資料";
       return;
