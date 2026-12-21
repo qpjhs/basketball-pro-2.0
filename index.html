@@ -694,12 +694,12 @@ function closeAddTeamForm() {
   // 編輯球隊
 // 開啟編輯球隊
 async function editTeam(teamId) {
-
   try {
+    // 讀取球隊資料
     const result = await apiRequest("teams");
 
     if (!result.success) {
-      throw new Error(result.message || "讀取失敗");
+      throw new Error(result.message || "讀取球隊失敗");
     }
 
     const team = result.records.find(
@@ -711,14 +711,50 @@ async function editTeam(teamId) {
       return;
     }
 
-    document.getElementById("editTeamId").value = team["球隊編號"] || "";
-    document.getElementById("editTeamEventId").value = team["所屬賽事編號"] || "";
-    document.getElementById("editTeamName").value = team["球隊名稱"] || "";
-    document.getElementById("editTeamShortName").value = team["球隊簡稱"] || "";
-    document.getElementById("editTeamLogo").value = team["球隊LOGO"] || "";
-    document.getElementById("editTeamGroup").value = team["組別"] || "";
-    document.getElementById("editTeamCoach").value = team["教練姓名"] || "";
-    document.getElementById("editTeamNote").value = team["備註"] || "";
+    // 讀取賽事資料
+    const eventResult = await apiRequest("events");
+
+    if (!eventResult.success) {
+      throw new Error(eventResult.message || "讀取賽事失敗");
+    }
+
+    // 建立賽事下拉選單
+    const eventSelect = document.getElementById("editTeamEventId");
+
+    eventSelect.innerHTML =
+      '<option value="">請選擇賽事</option>';
+
+    eventResult.records.forEach(event => {
+      const option = document.createElement("option");
+      option.value = event["賽事編號"];
+      option.textContent = event["賽事名稱"];
+      eventSelect.appendChild(option);
+    });
+
+    // 自動選中球隊原本所屬的賽事
+    eventSelect.value = team["所屬賽事編號"] || "";
+
+    // 填入其他球隊資料
+    document.getElementById("editTeamId").value =
+      team["球隊編號"] || "";
+
+    document.getElementById("editTeamName").value =
+      team["球隊名稱"] || "";
+
+    document.getElementById("editTeamShortName").value =
+      team["球隊簡稱"] || "";
+
+    document.getElementById("editTeamLogo").value =
+      team["球隊LOGO"] || "";
+
+    document.getElementById("editTeamGroup").value =
+      team["組別"] || "";
+
+    document.getElementById("editTeamCoach").value =
+      team["教練姓名"] || "";
+
+    document.getElementById("editTeamNote").value =
+      team["備註"] || "";
 
     document.getElementById("addTeamForm").style.display = "none";
     document.getElementById("editTeamForm").style.display = "block";
@@ -729,6 +765,7 @@ async function editTeam(teamId) {
     });
 
   } catch (error) {
+    console.error("開啟編輯球隊失敗：", error);
     alert("開啟編輯失敗：" + error.message);
   }
 }
