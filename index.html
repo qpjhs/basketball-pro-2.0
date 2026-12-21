@@ -884,6 +884,58 @@ item.appendChild(deleteButton);
     status.textContent = "球隊資料讀取失敗：" + error.message;
   }
 }
+// 讀取並顯示球員清單
+async function loadPlayerList() {
+  const status = document.getElementById("playerListStatus");
+  const list = document.getElementById("playerList");
+
+  status.textContent = "正在載入球員資料...";
+  list.innerHTML = "";
+
+  try {
+    const result = await apiRequest("players");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    if (!result.records || result.records.length === 0) {
+      status.textContent = "目前沒有球員資料";
+      return;
+    }
+
+    status.textContent =
+      "目前共有 " + result.records.length + " 位球員";
+
+    result.records.forEach(player => {
+      const item = document.createElement("div");
+
+      item.style.padding = "15px";
+      item.style.margin = "10px 0";
+      item.style.background = "#f3f6fa";
+      item.style.borderRadius = "8px";
+
+      const name = document.createElement("strong");
+      name.textContent = player["球員姓名"] || "未命名球員";
+      item.appendChild(name);
+
+      const details = document.createElement("p");
+      details.textContent =
+        "背號：" + (player["背號"] || "未設定") +
+        "｜年級：" + (player["年級"] || "未設定") +
+        "｜身高：" + (player["身高"] || "未設定") +
+        "｜位置：" + (player["位置"] || "未設定");
+
+      item.appendChild(details);
+
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    console.error("球員清單讀取失敗：", error);
+    status.textContent = "球員資料讀取失敗：" + error.message;
+  }
+}
   // 開啟新增賽事表單
 function openAddEventForm() {
   document.getElementById("addEventForm").style.display = "block";
@@ -1077,6 +1129,7 @@ function openPlayerManagement() {
     sessionStorage.getItem("qp_admin_token")
       ? "inline-block"
       : "none";
+loadPlayerList();
 }
 
 // 返回管理後台
