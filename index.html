@@ -930,7 +930,11 @@ if (teamResult.success && teamResult.records) {
       const name = document.createElement("strong");
       name.textContent = player["球員姓名"] || "未命名球員";
       item.appendChild(name);
+const teamName = teamMap[player["所屬球隊編號"]] || "未指定球隊";
 
+const teamInfo = document.createElement("p");
+teamInfo.textContent = "所屬球隊：" + teamName;
+item.appendChild(teamInfo);
       const details = document.createElement("p");
       details.textContent =
         "背號：" + (player["背號"] || "未設定") +
