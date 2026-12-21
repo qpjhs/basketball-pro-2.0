@@ -1233,10 +1233,11 @@ async function saveNewPlayer() {
   // 開啟編輯球員資料
 async function editPlayer(playerId) {
   try {
+    // 讀取球員資料
     const result = await apiRequest("players");
 
     if (!result.success) {
-      throw new Error(result.message || "讀取失敗");
+      throw new Error(result.message || "讀取球員失敗");
     }
 
     const player = result.records.find(
@@ -1248,17 +1249,55 @@ async function editPlayer(playerId) {
       return;
     }
 
-    document.getElementById("editPlayerId").value = player["球員編號"] || "";
-    document.getElementById("editPlayerTeamId").value = player["所屬球隊編號"] || "";
-    document.getElementById("editPlayerName").value = player["球員姓名"] || "";
-    document.getElementById("editPlayerNumber").value = player["背號"] || "";
-    document.getElementById("editPlayerGrade").value = player["年級"] || "";
-    document.getElementById("editPlayerHeight").value = player["身高"] || "";
-    document.getElementById("editPlayerPosition").value = player["位置"] || "";
+    // 讀取球隊資料
+    const teamResult = await apiRequest("teams");
+
+    if (!teamResult.success) {
+      throw new Error(teamResult.message || "讀取球隊失敗");
+    }
+
+    // 建立球隊下拉選單
+    const teamSelect = document.getElementById("editPlayerTeamId");
+
+    teamSelect.innerHTML =
+      '<option value="">請選擇球隊</option>';
+
+    teamResult.records.forEach(team => {
+      const option = document.createElement("option");
+      option.value = team["球隊編號"];
+      option.textContent = team["球隊名稱"];
+      teamSelect.appendChild(option);
+    });
+
+    // 自動選取球員原本所屬的球隊
+    teamSelect.value = player["所屬球隊編號"] || "";
+
+    // 填入球員資料
+    document.getElementById("editPlayerId").value =
+      player["球員編號"] || "";
+
+    document.getElementById("editPlayerName").value =
+      player["球員姓名"] || "";
+
+    document.getElementById("editPlayerNumber").value =
+      player["背號"] || "";
+
+    document.getElementById("editPlayerGrade").value =
+      player["年級"] || "";
+
+    document.getElementById("editPlayerHeight").value =
+      player["身高"] || "";
+
+    document.getElementById("editPlayerPosition").value =
+      player["位置"] || "";
+
     document.getElementById("editPlayerPhoto").value = "";
+
     document.getElementById("editPlayerPhoto").dataset.currentPhotoUrl =
-  player["球員照片"] || "";
-    document.getElementById("editPlayerNote").value = player["備註"] || "";
+      player["球員照片"] || "";
+
+    document.getElementById("editPlayerNote").value =
+      player["備註"] || "";
 
     document.getElementById("editPlayerForm").style.display = "block";
     document.getElementById("addPlayerForm").style.display = "none";
@@ -1268,6 +1307,7 @@ async function editPlayer(playerId) {
     });
 
   } catch (error) {
+    console.error("讀取球員資料失敗：", error);
     alert("讀取球員資料失敗：" + error.message);
   }
 }
