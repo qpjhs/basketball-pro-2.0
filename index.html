@@ -1204,30 +1204,66 @@ function closePlayerEditForm() {
   document.getElementById("editPlayerForm").style.display = "none";
 }
  // 儲存修改球員資料
+// 儲存修改球員資料
 async function savePlayerEdit() {
-  const playerId = document.getElementById("editPlayerId").value;
+  const playerId =
+    document.getElementById("editPlayerId").value;
+
   const token = sessionStorage.getItem("qp_admin_token");
+
+  const photoFile =
+    document.getElementById("editPlayerPhoto").files[0];
 
   if (!token) {
     alert("請先登入管理員帳號");
     return;
   }
 
-  const params = {
-    op: "update",
-    id: playerId,
-    token: token,
-    "所屬球隊編號": document.getElementById("editPlayerTeamId").value.trim(),
-    "球員姓名": document.getElementById("editPlayerName").value.trim(),
-    "背號": document.getElementById("editPlayerNumber").value.trim(),
-    "年級": document.getElementById("editPlayerGrade").value.trim(),
-    "身高": document.getElementById("editPlayerHeight").value.trim(),
-    "位置": document.getElementById("editPlayerPosition").value.trim(),
-    "球員照片": document.getElementById("editPlayerPhoto").value.trim(),
-    "備註": document.getElementById("editPlayerNote").value.trim()
-  };
-
   try {
+    // 先讀取原本球員資料，保留原照片
+    const listResult = await apiRequest("players");
+
+    if (!listResult.success) {
+      throw new Error(listResult.message || "讀取球員資料失敗");
+    }
+
+    const oldPlayer = listResult.records.find(
+      item => String(item["球員編號"]) === String(playerId)
+    );
+
+    if (!oldPlayer) {
+      throw new Error("找不到原本的球員資料");
+    }
+
+    // 預設保留原本照片
+    let photoUrl = oldPlayer["球員照片"] || "";
+
+    // 只有選擇新照片時才上傳
+    if (photoFile) {
+      alert("正在上傳新照片，請稍候...");
+      const uploadResult = await uploadPlayerPhoto(photoFile);
+
+      if (!uploadResult.success) {
+        throw new Error(uploadResult.message || "照片上傳失敗");
+      }
+
+      photoUrl = uploadResult.photoUrl;
+    }
+
+    const params = {
+      op: "update",
+      id: playerId,
+      token: token,
+      "所屬球隊編號": document.getElementById("editPlayerTeamId").value.trim(),
+      "球員姓名": document.getElementById("editPlayerName").value.trim(),
+      "背號": document.getElementById("editPlayerNumber").value.trim(),
+      "年級": document.getElementById("editPlayerGrade").value.trim(),
+      "身高": document.getElementById("editPlayerHeight").value.trim(),
+      "位置": document.getElementById("editPlayerPosition").value.trim(),
+      "球員照片": photoUrl,
+      "備註": document.getElementById("editPlayerNote").value.trim()
+    };
+
     const result = await apiRequest("players", params);
 
     if (!result.success) {
@@ -1239,6 +1275,7 @@ async function savePlayerEdit() {
     await loadPlayerList();
 
   } catch (error) {
+    console.error("修改球員失敗：", error);
     alert("修改失敗：" + error.message);
   }
 }
