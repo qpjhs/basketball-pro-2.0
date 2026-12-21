@@ -583,6 +583,80 @@ function apiRequest(action, params = {}) {
     document.body.appendChild(script);
   });
 }
+  function uploadPlayerPhoto(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) {
+      reject(new Error("請先選擇球員照片"));
+      return;
+    }
+
+    const token = sessionStorage.getItem("qp_admin_token");
+
+    if (!token) {
+      reject(new Error("請先登入管理員帳號"));
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      const imageData = reader.result.split(",")[1];
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = API_URL;
+      form.target = "adminLoginFrame";
+      form.style.display = "none";
+
+      const fields = {
+        action: "uploadPlayerPhoto",
+        token: token,
+        imageData: imageData,
+        mimeType: file.type,
+        fileName: file.name
+      };
+
+      Object.keys(fields).forEach(key => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = fields[key];
+        form.appendChild(input);
+      });
+
+      const handleResult = function (event) {
+        window.removeEventListener(
+          "qp-player-photo-result",
+          handleResult
+        );
+
+        document.body.removeChild(form);
+
+        if (event.detail && event.detail.success) {
+          resolve(event.detail);
+        } else {
+          reject(new Error(
+            event.detail?.message || "照片上傳失敗"
+          ));
+        }
+      };
+
+      window.addEventListener(
+        "qp-player-photo-result",
+        handleResult
+      );
+
+      document.body.appendChild(form);
+      form.submit();
+    };
+
+    reader.onerror = function () {
+      reject(new Error("讀取照片失敗"));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
   // 開啟管理後台
 function openManagementDashboard() {
   document.querySelector(".hero").style.display = "none";
@@ -986,7 +1060,6 @@ function closeAddPlayerForm() {
 }
   // 儲存新增球員
 async function saveNewPlayer() {
-
   const playerName =
     document.getElementById("playerName").value.trim();
 
@@ -995,13 +1068,16 @@ async function saveNewPlayer() {
 
   const token = sessionStorage.getItem("qp_admin_token");
 
+  const photoFile =
+    document.getElementById("playerPhoto").files[0];
+
   if (!token) {
     alert("請先登入管理員帳號");
     return;
   }
 
   if (!teamId) {
-    alert("請輸入所屬球隊編號");
+    alert("請選擇所屬球隊");
     return;
   }
 
@@ -1010,20 +1086,35 @@ async function saveNewPlayer() {
     return;
   }
 
-  const params = {
-    op: "add",
-    token: token,
-    "所屬球隊編號": teamId,
-    "球員姓名": playerName,
-    "背號": document.getElementById("playerNumber").value.trim(),
-    "年級": document.getElementById("playerGrade").value.trim(),
-    "身高": document.getElementById("playerHeight").value.trim(),
-    "位置": document.getElementById("playerPosition").value.trim(),
-    "球員照片": document.getElementById("playerPhoto").value.trim(),
-    "備註": document.getElementById("playerNote").value.trim()
-  };
-
   try {
+    let photoUrl = "";
+
+    // 有選擇照片才進行上傳
+    if (photoFile) {
+      alert("正在上傳球員照片，請稍候...");
+
+      const uploadResult = await uploadPlayerPhoto(photoFile);
+
+      if (!uploadResult.success) {
+        throw new Error(uploadResult.message || "照片上傳失敗");
+      }
+
+      photoUrl = uploadResult.photoUrl;
+    }
+
+    const params = {
+      op: "add",
+      token: token,
+      "所屬球隊編號": teamId,
+      "球員姓名": playerName,
+      "背號": document.getElementById("playerNumber").value.trim(),
+      "年級": document.getElementById("playerGrade").value.trim(),
+      "身高": document.getElementById("playerHeight").value.trim(),
+      "位置": document.getElementById("playerPosition").value.trim(),
+      "球員照片": photoUrl,
+      "備註": document.getElementById("playerNote").value.trim()
+    };
+
     const result = await apiRequest("players", params);
 
     if (!result.success) {
