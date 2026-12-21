@@ -711,28 +711,21 @@ async function editTeam(teamId) {
       return;
     }
 
-    // 讀取賽事資料
-    const eventResult = await apiRequest("events");
+   // 使用已載入的賽事資料
+const eventSelect = document.getElementById("editTeamEventId");
 
-    if (!eventResult.success) {
-      throw new Error(eventResult.message || "讀取賽事失敗");
-    }
+eventSelect.innerHTML =
+  '<option value="">請選擇賽事</option>';
 
-    // 建立賽事下拉選單
-    const eventSelect = document.getElementById("editTeamEventId");
+currentEvents.forEach(event => {
+  const option = document.createElement("option");
+  option.value = event["賽事編號"];
+  option.textContent = event["賽事名稱"];
+  eventSelect.appendChild(option);
+});
 
-    eventSelect.innerHTML =
-      '<option value="">請選擇賽事</option>';
-
-    eventResult.records.forEach(event => {
-      const option = document.createElement("option");
-      option.value = event["賽事編號"];
-      option.textContent = event["賽事名稱"];
-      eventSelect.appendChild(option);
-    });
-
-    // 自動選中球隊原本所屬的賽事
-    eventSelect.value = team["所屬賽事編號"] || "";
+// 自動選中球隊原本所屬的賽事
+eventSelect.value = team["所屬賽事編號"] || "";
 
     // 填入其他球隊資料
     document.getElementById("editTeamId").value =
