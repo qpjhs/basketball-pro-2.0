@@ -1185,6 +1185,8 @@ async function editPlayer(playerId) {
     document.getElementById("editPlayerHeight").value = player["身高"] || "";
     document.getElementById("editPlayerPosition").value = player["位置"] || "";
     document.getElementById("editPlayerPhoto").value = "";
+    document.getElementById("editPlayerPhoto").dataset.currentPhotoUrl =
+  player["球員照片"] || "";
     document.getElementById("editPlayerNote").value = player["備註"] || "";
 
     document.getElementById("editPlayerForm").style.display = "block";
