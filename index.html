@@ -1040,10 +1040,30 @@ if (addButton) {
     list.innerHTML = "";
 
     if (!result.records || result.records.length === 0) {
-      list.textContent = "目前尚無賽程資料";
-    } else {
-      list.textContent = "已讀取 " + result.records.length + " 筆賽程資料";
-    }
+  list.textContent = "目前尚無賽程資料";
+} else {
+  result.records.forEach(match => {
+    const item = document.createElement("div");
+
+    item.style.padding = "15px";
+    item.style.margin = "12px 0";
+    item.style.background = "#f3f6fa";
+    item.style.borderRadius = "10px";
+    item.style.border = "1px solid #ddd";
+
+    item.innerHTML = `
+      <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
+      <p>組別：${match["組別"] || ""}</p>
+      <p>輪次：${match["賽程輪次"] || ""}</p>
+      <p>場地：${match["比賽場地"] || ""}</p>
+      <p>主隊編號：${match["主隊編號"] || ""}</p>
+      <p>客隊編號：${match["客隊編號"] || ""}</p>
+      <p>狀態：${match["比賽狀態"] || ""}</p>
+    `;
+
+    list.appendChild(item);
+  });
+}
 
     if (status) {
       status.textContent = "目前共有 " + result.records.length + " 筆賽程";
