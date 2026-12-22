@@ -999,7 +999,8 @@ function closeTeamManagement() {
   document.getElementById("managementDashboardPage").style.display = "block";
 }
   // 開啟賽程管理
-function openScheduleManagement() {
+// 開啟賽程管理
+async function openScheduleManagement() {
   document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
   document.querySelector(".grid").style.display = "none";
@@ -1009,6 +1010,36 @@ function openScheduleManagement() {
   document.getElementById("playerManagementPage").style.display = "none";
 
   document.getElementById("scheduleManagementPage").style.display = "block";
+
+  const status = document.getElementById("scheduleListStatus");
+  if (status) status.textContent = "正在載入賽程資料...";
+
+  try {
+    await loadScheduleOptions();
+
+    const result = await apiRequest("schedules");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取賽程失敗");
+    }
+
+    const list = document.getElementById("scheduleList");
+    list.innerHTML = "";
+
+    if (!result.records || result.records.length === 0) {
+      list.textContent = "目前尚無賽程資料";
+    } else {
+      list.textContent = "已讀取 " + result.records.length + " 筆賽程資料";
+    }
+
+    if (status) {
+      status.textContent = "目前共有 " + result.records.length + " 筆賽程";
+    }
+
+  } catch (error) {
+    console.error("賽程載入失敗：", error);
+    if (status) status.textContent = "賽程載入失敗：" + error.message;
+  }
 }
 
 // 關閉賽程管理
