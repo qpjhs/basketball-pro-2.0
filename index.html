@@ -500,8 +500,15 @@
     <label>身高</label>
     <input id="playerHeight" type="text">
 
-    <label>位置</label>
-    <input id="playerPosition" type="text">
+    <label>位置（可複選）</label>
+<select id="playerPosition" multiple size="5">
+  <option value="PG">控球後衛（PG）</option>
+  <option value="SG">得分後衛（SG）</option>
+  <option value="SF">小前鋒（SF）</option>
+  <option value="PF">大前鋒（PF）</option>
+  <option value="C">中鋒（C）</option>
+</select>
+<p style="font-size:12px;color:#666;">按住 Ctrl 鍵可以複選位置</p>
 
     <label>球員照片</label>
 <input id="playerPhoto" type="file" accept="image/*">
@@ -1245,7 +1252,9 @@ async function saveNewPlayer() {
       "背號": document.getElementById("playerNumber").value.trim(),
       "年級": document.getElementById("playerGrade").value.trim(),
       "身高": document.getElementById("playerHeight").value.trim(),
-      "位置": document.getElementById("playerPosition").value.trim(),
+      "位置": Array.from(
+  document.getElementById("playerPosition").selectedOptions
+).map(option => option.value).join(" / "),
       "球員照片": photoUrl,
       "備註": document.getElementById("playerNote").value.trim()
     };
@@ -1263,7 +1272,7 @@ async function saveNewPlayer() {
     document.querySelectorAll("#addPlayerForm input").forEach(input => {
       input.value = "";
     });
-
+ document.getElementById("playerPosition").selectedIndex = -1;
     await loadPlayerList();
 
   } catch (error) {
