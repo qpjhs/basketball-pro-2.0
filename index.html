@@ -1845,6 +1845,61 @@ async function saveNewTeam() {
     alert("新增失敗：" + error.message);
   }
 }
+  // 新增賽程
+async function saveNewSchedule() {
+  const eventId = document.getElementById("scheduleEventId").value;
+  const group = document.getElementById("scheduleGroup").value;
+  const date = document.getElementById("scheduleDate").value;
+  const time = document.getElementById("scheduleTime").value;
+  const round = document.getElementById("scheduleRound").value;
+  const location = document.getElementById("scheduleLocation").value.trim();
+  const homeTeam = document.getElementById("scheduleHomeTeam").value;
+  const awayTeam = document.getElementById("scheduleAwayTeam").value;
+  const status = document.getElementById("scheduleStatus").value;
+  const note = document.getElementById("scheduleNote").value.trim();
+
+  if (!eventId || !group || !date || !time ||
+      !round || !homeTeam || !awayTeam) {
+    alert("請完整填寫賽事、組別、日期、時間、輪次及主客隊。");
+    return;
+  }
+
+  if (homeTeam === awayTeam) {
+    alert("主隊和客隊不能是同一支球隊。");
+    return;
+  }
+
+  const params = {
+    op: "add",
+    "所屬賽事編號": eventId,
+    "比賽日期": date,
+    "比賽時間": time,
+    "組別": group,
+    "賽程輪次": round,
+    "比賽場地": location,
+    "主隊編號": homeTeam,
+    "客隊編號": awayTeam,
+    "比賽狀態": status,
+    "備註": note,
+    token: sessionStorage.getItem("qp_admin_token")
+  };
+
+  try {
+    const result = await apiRequest("schedules", params);
+
+    if (!result.success) {
+      throw new Error(result.message || "新增賽程失敗");
+    }
+
+    alert("賽程新增成功！");
+    closeAddScheduleForm();
+    await openScheduleManagement();
+
+  } catch (error) {
+    console.error("新增賽程失敗：", error);
+    alert("新增失敗：" + error.message);
+  }
+}
   // 管理員登出
 function adminLogout() {
   sessionStorage.removeItem("qp_admin_token");
