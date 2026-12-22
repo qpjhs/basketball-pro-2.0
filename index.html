@@ -1018,6 +1018,12 @@ async function openScheduleManagement() {
 
   document.getElementById("scheduleManagementPage").style.display = "block";
 
+  const addButton = document.getElementById("adminAddScheduleButton");
+if (addButton) {
+  addButton.style.display = sessionStorage.getItem("qp_admin_token")
+    ? "inline-block"
+    : "none";
+}
   const status = document.getElementById("scheduleListStatus");
   if (status) status.textContent = "正在載入賽程資料...";
 
