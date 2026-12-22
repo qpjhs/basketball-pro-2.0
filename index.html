@@ -547,7 +547,13 @@
     <input id="editPlayerHeight" type="text">
 
     <label>位置</label>
-    <input id="editPlayerPosition" type="text">
+<select id="editPlayerPosition" multiple size="5">
+  <option value="控球後衛">控球後衛</option>
+  <option value="得分後衛">得分後衛</option>
+  <option value="小前鋒">小前鋒</option>
+  <option value="大前鋒">大前鋒</option>
+  <option value="中鋒">中鋒</option>
+</select>
 
     <label>球員照片</label>
 <input id="editPlayerPhoto" type="file" accept="image/*">
@@ -1338,8 +1344,16 @@ async function editPlayer(playerId) {
     document.getElementById("editPlayerHeight").value =
       player["身高"] || "";
 
-    document.getElementById("editPlayerPosition").value =
-      player["位置"] || "";
+    const editPositionSelect =
+  document.getElementById("editPlayerPosition");
+
+const savedPositions = String(player["位置"] || "")
+  .split(/[、,，/]/)
+  .map(position => position.trim());
+
+Array.from(editPositionSelect.options).forEach(option => {
+  option.selected = savedPositions.includes(option.value);
+});
 
     document.getElementById("editPlayerPhoto").value = "";
 
@@ -1422,7 +1436,9 @@ async function savePlayerEdit() {
       "背號": document.getElementById("editPlayerNumber").value.trim(),
       "年級": document.getElementById("editPlayerGrade").value.trim(),
       "身高": document.getElementById("editPlayerHeight").value.trim(),
-      "位置": document.getElementById("editPlayerPosition").value.trim(),
+      "位置": Array.from(
+  document.getElementById("editPlayerPosition").selectedOptions
+).map(option => option.value).join("、"),
       "球員照片": photoUrl,
       "備註": document.getElementById("editPlayerNote").value.trim()
     };
