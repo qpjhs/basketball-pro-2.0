@@ -459,6 +459,35 @@
   <div id="teamList" style="margin-top:20px;"></div>
 
 </section>
+        <!-- 賽程管理頁面 -->
+<section id="scheduleManagementPage"
+  style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
+
+  <button onclick="closeScheduleManagement()"
+    style="padding:10px 18px; cursor:pointer;">
+    ← 返回管理後台
+  </button>
+
+  <h2>📅 賽程管理</h2>
+
+  <p id="scheduleListStatus">正在載入賽程資料...</p>
+
+  <button id="adminAddScheduleButton"
+    onclick="openAddScheduleForm()"
+    style="display:none; padding:10px 18px;">
+    + 新增比賽
+  </button>
+
+  <div id="addScheduleForm"
+    style="display:none; margin-top:20px; padding:20px; background:#f3f6fa; border-radius:10px;">
+
+    <h3>新增比賽</h3>
+
+  </div>
+
+  <div id="scheduleList" style="margin-top:20px;"></div>
+
+</section>
         <!-- 球員管理頁面 -->
 <section id="playerManagementPage"
          style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
