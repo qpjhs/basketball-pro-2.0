@@ -583,7 +583,90 @@
   </button>
 
 </div>
+<!-- 編輯賽程表單 -->
+<div id="editScheduleForm"
+     style="display:none; margin-top:20px; padding:20px; background:#fff4e5; border-radius:12px;">
 
+  <h3>✏️ 編輯比賽</h3>
+
+  <input id="editScheduleId" type="hidden">
+
+  <label>所屬賽事</label>
+  <select id="editScheduleEventId"></select>
+
+  <br><br>
+
+  <label>組別</label>
+  <select id="editScheduleGroup">
+    <option value="國男組">國男組</option>
+    <option value="國女組">國女組</option>
+    <option value="高男組">高男組</option>
+    <option value="高女組">高女組</option>
+    <option value="小男組">小男組</option>
+    <option value="小女組">小女組</option>
+    <option value="社男組">社男組</option>
+    <option value="社女組">社女組</option>
+  </select>
+
+  <br><br>
+
+  <label>比賽日期</label>
+  <input id="editScheduleDate" type="date">
+
+  <br><br>
+
+  <label>比賽時間</label>
+  <input id="editScheduleTime" type="time">
+
+  <br><br>
+
+  <label>賽程輪次</label>
+  <select id="editScheduleRound">
+    <option value="預賽">預賽</option>
+    <option value="複賽">複賽</option>
+    <option value="八強賽">八強賽</option>
+    <option value="四強賽">四強賽</option>
+    <option value="季軍賽">季軍賽</option>
+    <option value="冠軍賽">冠軍賽</option>
+    <option value="排名賽">排名賽</option>
+  </select>
+
+  <br><br>
+
+  <label>比賽場地</label>
+  <input id="editScheduleLocation" type="text">
+
+  <br><br>
+
+  <label>主隊</label>
+  <select id="editScheduleHomeTeam"></select>
+
+  <br><br>
+
+  <label>客隊</label>
+  <select id="editScheduleAwayTeam"></select>
+
+  <br><br>
+
+  <label>比賽狀態</label>
+  <select id="editScheduleStatus">
+    <option value="未開賽">未開賽</option>
+    <option value="進行中">進行中</option>
+    <option value="已結束">已結束</option>
+    <option value="延期">延期</option>
+  </select>
+
+  <br><br>
+
+  <label>備註</label>
+  <input id="editScheduleNote" type="text">
+
+  <br><br>
+
+  <button onclick="saveEditSchedule()">儲存修改</button>
+  <button onclick="closeEditScheduleForm()">取消</button>
+
+</div>
   <div id="scheduleList" style="margin-top:20px;"></div>
 
 </section>
