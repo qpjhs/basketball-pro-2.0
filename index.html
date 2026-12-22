@@ -174,7 +174,7 @@
   <small>賽事及年度管理</small>
 </div>
 
-    <div class="item">
+    <div class="item" onclick="openScheduleManagement()" style="cursor:pointer;">
       <div class="icon">📅</div>
       <strong>完整賽程</strong>
       <small>日期及組別查詢</small>
@@ -905,6 +905,23 @@ function closeTeamEditForm() {
 function closeTeamManagement() {
   document.getElementById("teamManagementPage").style.display = "none";
   document.getElementById("managementDashboardPage").style.display = "block";
+}
+  // 開啟賽程管理
+function openScheduleManagement() {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
+  document.getElementById("scheduleManagementPage").style.display = "block";
+}
+
+// 關閉賽程管理
+function closeScheduleManagement() {
+  document.getElementById("scheduleManagementPage").style.display = "none";
+
+  document.querySelector(".hero").style.display = "block";
+  document.querySelector(".section-title").style.display = "block";
+  document.querySelector(".grid").style.display = "grid";
 }
 // 管理後台返回首頁
 function closeManagementDashboard() {
