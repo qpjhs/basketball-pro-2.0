@@ -1114,6 +1114,7 @@ if (addButton) {
     await loadScheduleOptions();
 
     const result = await apiRequest("schedules");
+    window.currentSchedules = result.records || [];
 
     if (!result.success) {
       throw new Error(result.message || "讀取賽程失敗");
