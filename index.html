@@ -2147,6 +2147,43 @@ async function saveEditSchedule() {
     alert("修改失敗：" + error.message);
   }
 }
+// 刪除賽程
+async function deleteSchedule(matchId) {
+
+  const confirmed = confirm(
+    "確定要刪除這場比賽嗎？\n\n刪除後無法復原！"
+  );
+
+  if (!confirmed) return;
+
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號。");
+    return;
+  }
+
+  const params = {
+    op: "delete",
+    id: matchId,
+    token: token
+  };
+
+  try {
+    const result = await apiRequest("schedules", params);
+
+    if (!result.success) {
+      throw new Error(result.message || "刪除賽程失敗");
+    }
+
+    alert("賽程刪除成功！");
+    await openScheduleManagement();
+
+  } catch (error) {
+    console.error("刪除賽程失敗：", error);
+    alert("刪除失敗：" + error.message);
+  }
+}
   // 管理員登出
 function adminLogout() {
   sessionStorage.removeItem("qp_admin_token");
