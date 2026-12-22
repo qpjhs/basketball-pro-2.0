@@ -1871,6 +1871,108 @@ function closePlayerManagement() {
   document.getElementById("playerManagementPage").style.display = "none";
   document.getElementById("managementDashboardPage").style.display = "block";
 }
+let scheduleEvents = [];
+let scheduleTeams = [];
+
+// 開啟新增賽程表單
+async function openAddScheduleForm() {
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號");
+    return;
+  }
+
+  document.getElementById("addScheduleForm").style.display = "block";
+
+  await loadScheduleOptions();
+}
+
+// 關閉新增賽程表單
+function closeAddScheduleForm() {
+  document.getElementById("addScheduleForm").style.display = "none";
+}
+
+// 載入賽事及球隊選單
+async function loadScheduleOptions() {
+  try {
+    const eventResult = await apiRequest("events");
+    const teamResult = await apiRequest("teams");
+
+    if (!eventResult.success) {
+      throw new Error(eventResult.message || "賽事讀取失敗");
+    }
+
+    if (!teamResult.success) {
+      throw new Error(teamResult.message || "球隊讀取失敗");
+    }
+
+    scheduleEvents = eventResult.records || [];
+    scheduleTeams = teamResult.records || [];
+
+    const eventSelect =
+      document.getElementById("scheduleEventId");
+
+    eventSelect.innerHTML =
+      '<option value="">請選擇賽事</option>';
+
+    scheduleEvents.forEach(event => {
+      const option = document.createElement("option");
+
+      option.value = event["賽事編號"];
+      option.textContent = event["賽事名稱"];
+
+      eventSelect.appendChild(option);
+    });
+
+    // 清空主隊及客隊
+    updateScheduleTeamOptions();
+
+    eventSelect.onchange = function() {
+      updateScheduleTeamOptions();
+    };
+
+  } catch (error) {
+    console.error("賽程選單載入失敗：", error);
+    alert("載入賽事或球隊失敗：" + error.message);
+  }
+}
+
+// 根據所選賽事篩選球隊
+function updateScheduleTeamOptions() {
+  const eventId =
+    document.getElementById("scheduleEventId").value;
+
+  const homeSelect =
+    document.getElementById("scheduleHomeTeam");
+
+  const awaySelect =
+    document.getElementById("scheduleAwayTeam");
+
+  homeSelect.innerHTML =
+    '<option value="">請選擇主隊</option>';
+
+  awaySelect.innerHTML =
+    '<option value="">請選擇客隊</option>';
+
+  if (!eventId) return;
+
+  const filteredTeams = scheduleTeams.filter(team =>
+    String(team["所屬賽事編號"]) === String(eventId)
+  );
+
+  filteredTeams.forEach(team => {
+    const homeOption = document.createElement("option");
+    homeOption.value = team["球隊編號"];
+    homeOption.textContent = team["球隊名稱"];
+    homeSelect.appendChild(homeOption);
+
+    const awayOption = document.createElement("option");
+    awayOption.value = team["球隊編號"];
+    awayOption.textContent = team["球隊名稱"];
+    awaySelect.appendChild(awayOption);
+  });
+}
 </script>
 <!-- 管理員登入按鈕 -->
 <div style="position:fixed;top:15px;right:20px;z-index:9999;">
