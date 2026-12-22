@@ -1126,26 +1126,32 @@ if (addButton) {
   list.textContent = "目前尚無賽程資料";
 } else {
   result.records.forEach(match => {
-    const item = document.createElement("div");
+  const item = document.createElement("div");
 
-    item.style.padding = "15px";
-    item.style.margin = "12px 0";
-    item.style.background = "#f3f6fa";
-    item.style.borderRadius = "10px";
-    item.style.border = "1px solid #ddd";
+  item.style.padding = "15px";
+  item.style.margin = "12px 0";
+  item.style.background = "#f3f6fa";
+  item.style.borderRadius = "10px";
+  item.style.border = "1px solid #ddd";
 
-    item.innerHTML = `
-      <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
-      <p>組別：${match["組別"] || ""}</p>
-      <p>輪次：${match["賽程輪次"] || ""}</p>
-      <p>場地：${match["比賽場地"] || ""}</p>
-      <p>主隊：${scheduleTeams.find(t => t["球隊編號"] === match["主隊編號"])?.["球隊名稱"] || match["主隊編號"] || ""}</p>
-<p>客隊：${scheduleTeams.find(t => t["球隊編號"] === match["客隊編號"])?.["球隊名稱"] || match["客隊編號"] || ""}</p>
-      <p>狀態：${match["比賽狀態"] || ""}</p>
-    `;
+  item.innerHTML = `
+    <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
+    <p>組別：${match["組別"] || ""}</p>
+    <p>輪次：${match["賽程輪次"] || ""}</p>
+    <p>場地：${match["比賽場地"] || ""}</p>
+    <p>主隊編號：${match["主隊編號"] || ""}</p>
+    <p>客隊編號：${match["客隊編號"] || ""}</p>
+    <p>狀態：${match["比賽狀態"] || ""}</p>
 
-    list.appendChild(item);
-  });
+    ${sessionStorage.getItem("qp_admin_token") ? `
+      <button onclick="editSchedule('${match["比賽編號"]}')">
+        編輯賽程
+      </button>
+    ` : ""}
+  `;
+
+  list.appendChild(item);
+});
 }
 
     if (status) {
