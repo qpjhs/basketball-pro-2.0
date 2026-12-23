@@ -1504,36 +1504,53 @@ function renderScoreManagementList() {
   )].sort();
 
   const groups = [...new Set(
-    schedules.map(m => m["組別"]).filter(Boolean)
-  )].sort();
+  schedules.map(m => m["組別"]).filter(Boolean)
+)].sort();
 
-  const oldDate = document.getElementById("filterScoreDate")?.value || "";
-  const oldGroup = document.getElementById("filterScoreGroup")?.value || "";
-  const oldStatus = document.getElementById("filterScoreStatus")?.value || "";
+const events = window.currentEvents || [];
 
-  filterBox.innerHTML = `
-    <select id="filterScoreDate" style="padding:10px;border-radius:8px;">
-      <option value="">全部日期</option>
-      ${dates.map(d => `<option value="${d}">${d}</option>`).join("")}
-    </select>
+const eventOptions = [...new Map(
+  events.map(e => [
+    e["賽事編號"],
+    e["賽事名稱"]
+  ])
+).entries()];
 
-    <select id="filterScoreGroup" style="padding:10px;border-radius:8px;">
-      <option value="">全部組別</option>
-      ${groups.map(g => `<option value="${g}">${g}</option>`).join("")}
-    </select>
+ const oldEvent = document.getElementById("filterScoreEvent")?.value || "";
+const oldDate = document.getElementById("filterScoreDate")?.value || "";
+const oldGroup = document.getElementById("filterScoreGroup")?.value || "";
+const oldStatus = document.getElementById("filterScoreStatus")?.value || "";
 
-    <select id="filterScoreStatus" style="padding:10px;border-radius:8px;">
-      <option value="">全部狀態</option>
-      <option value="未開賽">未開賽</option>
-      <option value="比賽中">比賽中</option>
-      <option value="已結束">已結束</option>
-    </select>
-  `;
+filterBox.innerHTML = `
+  <select id="filterScoreEvent" style="padding:10px;border-radius:8px;">
+    <option value="">全部賽事</option>
+    ${eventOptions.map(([id, name]) =>
+      `<option value="${id}">${name || id}</option>`
+    ).join("")}
+  </select>
 
+  <select id="filterScoreDate" style="padding:10px;border-radius:8px;">
+    <option value="">全部日期</option>
+    ${dates.map(d => `<option value="${d}">${d}</option>`).join("")}
+  </select>
+
+  <select id="filterScoreGroup" style="padding:10px;border-radius:8px;">
+    <option value="">全部組別</option>
+    ${groups.map(g => `<option value="${g}">${g}</option>`).join("")}
+  </select>
+
+  <select id="filterScoreStatus" style="padding:10px;border-radius:8px;">
+    <option value="">全部狀態</option>
+    <option value="未開賽">未開賽</option>
+    <option value="比賽中">比賽中</option>
+    <option value="已結束">已結束</option>
+  </select>
+`;
+document.getElementById("filterScoreEvent").value = oldEvent;
   document.getElementById("filterScoreDate").value = oldDate;
   document.getElementById("filterScoreGroup").value = oldGroup;
   document.getElementById("filterScoreStatus").value = oldStatus;
-
+const eventFilter = document.getElementById("filterScoreEvent");
   const dateFilter = document.getElementById("filterScoreDate");
   const groupFilter = document.getElementById("filterScoreGroup");
   const statusFilter = document.getElementById("filterScoreStatus");
@@ -1551,6 +1568,8 @@ function renderScoreManagementList() {
         : "未開賽";
 
       return (
+      (!eventFilter.value ||
+  String(match["所屬賽事編號"]) === String(eventFilter.value)) &&
         (!dateFilter.value || match["比賽日期"] === dateFilter.value) &&
         (!groupFilter.value || match["組別"] === groupFilter.value) &&
         (!statusFilter.value || gameStatus === statusFilter.value)
@@ -1633,7 +1652,7 @@ function renderScoreManagementList() {
         "顯示 " + filtered.length + " 場／共 " + schedules.length + " 場比賽";
     }
   };
-
+eventFilter.onchange = render;
   dateFilter.onchange = render;
   groupFilter.onchange = render;
   statusFilter.onchange = render;
@@ -1768,6 +1787,8 @@ async function saveCurrentScore() {
     message.textContent = "比分儲存成功！";
 
     const scoreResult = await apiRequest("scores");
+    const eventResult = await apiRequest("events");
+window.currentEvents = eventResult.records || [];
     window.currentScores = scoreResult.records || [];
     renderScoreManagementList();
 
