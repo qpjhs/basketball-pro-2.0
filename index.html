@@ -1429,6 +1429,7 @@ if (eventFilter) {
   }
 }
   // 開啟比分管理
+// 開啟比分管理
 async function openScoreManagement() {
   document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
@@ -1446,8 +1447,10 @@ async function openScoreManagement() {
 
   try {
     const scheduleResult = await apiRequest("schedules");
-const scoreResult = await apiRequest("scores");
-const teamResult = await apiRequest("teams");
+    const scoreResult = await apiRequest("scores");
+    const teamResult = await apiRequest("teams");
+    const eventResult = await apiRequest("events");
+
     if (!scheduleResult.success) {
       throw new Error("賽程資料讀取失敗");
     }
@@ -1456,9 +1459,15 @@ const teamResult = await apiRequest("teams");
       throw new Error("比分資料讀取失敗");
     }
 
+    if (!eventResult.success) {
+      throw new Error("賽事資料讀取失敗");
+    }
+
     window.currentSchedules = scheduleResult.records || [];
     window.currentScores = scoreResult.records || [];
     window.scheduleTeams = teamResult.records || [];
+    window.currentEvents = eventResult.records || [];
+
     renderScoreManagementList();
 
     status.textContent =
