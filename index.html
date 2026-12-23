@@ -1492,6 +1492,44 @@ function openScoreInputForm(matchId) {
 function closeScoreInputForm() {
   document.getElementById("scoreInputForm").style.display = "none";
 }
+  // 計算比賽總分
+function calculateScoreTotal() {
+  const ids = [
+    "q1Home", "q1Away",
+    "q2Home", "q2Away",
+    "q3Home", "q3Away",
+    "q4Home", "q4Away",
+    "otHome", "otAway"
+  ];
+
+  // 設定輸入時自動重新計算
+  ids.forEach(id => {
+    const input = document.getElementById(id);
+    if (input) {
+      input.oninput = calculateScoreTotal;
+    }
+  });
+
+  const getValue = id =>
+    Number(document.getElementById(id).value) || 0;
+
+  const homeTotal =
+    getValue("q1Home") +
+    getValue("q2Home") +
+    getValue("q3Home") +
+    getValue("q4Home") +
+    getValue("otHome");
+
+  const awayTotal =
+    getValue("q1Away") +
+    getValue("q2Away") +
+    getValue("q3Away") +
+    getValue("q4Away") +
+    getValue("otAway");
+
+  document.getElementById("scoreTotalHome").textContent = homeTotal;
+  document.getElementById("scoreTotalAway").textContent = awayTotal;
+}
 // 顯示賽程清單
 function renderScheduleList() {
   const list = document.getElementById("scheduleList");
