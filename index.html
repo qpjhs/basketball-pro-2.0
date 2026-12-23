@@ -1476,6 +1476,7 @@ function closeScoreManagement() {
   document.getElementById("managementDashboardPage").style.display = "block";
 }
   // 顯示比分管理清單
+// 顯示比分管理清單
 function renderScoreManagementList() {
   const list = document.getElementById("scoreManagementList");
   const status = document.getElementById("scoreListStatus");
@@ -1486,7 +1487,7 @@ function renderScoreManagementList() {
 
   const schedules = window.currentSchedules || [];
   const scores = window.currentScores || [];
- const teams = window.scheduleTeams || [];
+  const teams = window.scheduleTeams || [];
 
   if (schedules.length === 0) {
     list.textContent = "目前沒有賽程資料。";
@@ -1506,35 +1507,66 @@ function renderScoreManagementList() {
       String(team["球隊編號"]) === String(match["客隊編號"])
     );
 
+    const homeName = home?.["球隊名稱"] || "主隊";
+    const awayName = away?.["球隊名稱"] || "客隊";
+
+    const gameStatus = score
+      ? (score["比賽狀態"] || "未開賽")
+      : "未開賽";
+
+    let statusClass = "score-status-upcoming";
+    let statusLabel = "UPCOMING";
+
+    if (gameStatus === "比賽中") {
+      statusClass = "score-status-live";
+      statusLabel = "LIVE";
+    } else if (gameStatus === "已結束") {
+      statusClass = "score-status-final";
+      statusLabel = "FINAL";
+    }
+
+    const homeScore = score ? (score["主隊總分"] || 0) : "-";
+    const awayScore = score ? (score["客隊總分"] || 0) : "-";
+
     const item = document.createElement("div");
-    item.style.cssText =
-      "padding:15px;margin:12px 0;background:#f3f6fa;border:1px solid #ddd;border-radius:10px;";
+    item.className = "score-match-card";
 
     item.innerHTML = `
-  <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
+      <div class="score-match-header">
+        <span>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</span>
+        <span class="score-status ${statusClass}">
+          ${statusLabel}
+        </span>
+      </div>
 
-  <p>
-    ${home?.["球隊名稱"] || match["主隊編號"] || "主隊"}
-    vs
-    ${away?.["球隊名稱"] || match["客隊編號"] || "客隊"}
-  </p>
+      <div class="score-match-teams">
+        <div class="score-team-name">${homeName}</div>
 
-  <p>組別：${match["組別"] || ""}</p>
+        <div>
+          <div class="score-match-number">
+            ${homeScore} : ${awayScore}
+          </div>
+          <div class="score-match-vs">VS</div>
+        </div>
 
-  <p>目前比分：
-    ${score
-      ? (score["主隊總分"] || 0) + " : " + (score["客隊總分"] || 0)
-      : "尚未登錄"}
-  </p>
-<p>比賽狀態：${score ? (score["比賽狀態"] || "未開賽") : "未開賽"}</p>
-  ${sessionStorage.getItem("qp_admin_token") ? `
-    <button onclick="openScoreInputForm('${match["比賽編號"]}')">
-      ✏️ 登錄／修改比分
-    </button>
-  ` : ""}
-`;
-list.appendChild(item);
-});
+        <div class="score-team-name">${awayName}</div>
+      </div>
+
+      <div class="score-match-footer">
+        <span>組別：${match["組別"] || "未設定"}</span>
+
+        ${
+          sessionStorage.getItem("qp_admin_token")
+          ? `<button onclick="openScoreInputForm('${match["比賽編號"]}')">
+               ✏️ 登錄／修改比分
+             </button>`
+          : ""
+        }
+      </div>
+    `;
+
+    list.appendChild(item);
+  });
 
   if (status) {
     status.textContent = "共有 " + schedules.length + " 場比賽";
