@@ -957,6 +957,62 @@ function apiRequest(action, params = {}) {
     reader.readAsDataURL(file);
   });
 }
+  // 儲存比分：使用 POST 傳送，避免 Token 出現在網址
+function saveBasketballScore(scoreData) {
+  return new Promise((resolve, reject) => {
+    const token = sessionStorage.getItem("qp_admin_token");
+
+    if (!token) {
+      reject(new Error("請先登入管理員帳號"));
+      return;
+    }
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = API_URL;
+    form.target = "adminLoginFrame";
+    form.style.display = "none";
+
+    const fields = {
+      action: "saveScore",
+      token: token,
+      ...scoreData
+    };
+
+    Object.keys(fields).forEach(key => {
+      const input = document.createElement("input");
+      input.type = "hidden";
+      input.name = key;
+      input.value = fields[key] ?? "";
+      form.appendChild(input);
+    });
+
+    const handleResult = function(event) {
+      window.removeEventListener(
+        "qp-score-save-result",
+        handleResult
+      );
+
+      document.body.removeChild(form);
+
+      if (event.detail && event.detail.success) {
+        resolve(event.detail);
+      } else {
+        reject(new Error(
+          event.detail?.message || "比分儲存失敗"
+        ));
+      }
+    };
+
+    window.addEventListener(
+      "qp-score-save-result",
+      handleResult
+    );
+
+    document.body.appendChild(form);
+    form.submit();
+  });
+}
   // 開啟管理後台
 function openManagementDashboard() {
   document.querySelector(".hero").style.display = "none";
