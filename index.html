@@ -265,15 +265,15 @@
   </div>
 
   <div class="item"
-       onclick="openScheduleManagement()"
-       style="cursor:pointer;">
+     onclick="openPublicScoreManagement()"
+     style="cursor:pointer;">
     <div class="icon">📅</div>
     <strong>完整賽程</strong>
     <small>日期及組別查詢</small>
   </div>
 
   <div class="item"
-     onclick="openScoreManagement()"
+     onclick="openScoreManagement(true)"
      style="cursor:pointer;">
   <div class="icon">🏀</div>
   <strong>即時比分</strong>
@@ -1432,7 +1432,8 @@ if (eventFilter) {
 }
   // 開啟比分管理
 // 開啟比分管理
-async function openScoreManagement() {
+async function openScoreManagement(isPublic = false) {
+  window.qpPublicMode = isPublic;
   document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
   document.querySelector(".grid").style.display = "none";
@@ -1653,8 +1654,8 @@ const eventFilter = document.getElementById("filterScoreEvent");
         <div class="score-match-footer">
           <span>組別：${match["組別"] || "未設定"}</span>
           ${
-            sessionStorage.getItem("qp_admin_token")
-            ? `<button onclick="openScoreInputForm('${match["比賽編號"]}')">
+            sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode
+? `<button onclick="openScoreInputForm('${match["比賽編號"]}')">
                  ✏️ 登錄／修改比分
                </button>`
             : ""
