@@ -490,7 +490,23 @@
         style="padding:10px; margin:8px;">
   <option value="">全部賽事</option>
 </select>
+<br><br>
 
+<label for="scheduleFilterGroup">🏀 選擇組別：</label>
+
+<select id="scheduleFilterGroup"
+        onchange="filterScheduleByDate()"
+        style="padding:10px; margin:8px;">
+  <option value="">全部組別</option>
+  <option value="國男組">國男組</option>
+  <option value="國女組">國女組</option>
+  <option value="高男組">高男組</option>
+  <option value="高女組">高女組</option>
+  <option value="小男組">小男組</option>
+  <option value="小女組">小女組</option>
+  <option value="社男組">社男組</option>
+  <option value="社女組">社女組</option>
+</select>
 <br><br>
   <label for="scheduleFilterDate">📅 選擇比賽日期：</label>
 
@@ -1184,6 +1200,14 @@ const eventFilter = document.getElementById("scheduleFilterEvent");
 if (eventFilter && eventFilter.value) {
   schedules = schedules.filter(match =>
     String(match["所屬賽事編號"]) === String(eventFilter.value)
+  );
+}
+  // 組別篩選
+const groupFilter = document.getElementById("scheduleFilterGroup");
+
+if (groupFilter && groupFilter.value) {
+  schedules = schedules.filter(match =>
+    String(match["組別"] || "") === String(groupFilter.value)
   );
 }
 
