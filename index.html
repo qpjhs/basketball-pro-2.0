@@ -1211,9 +1211,9 @@ function openTeamManagement() {
   const addButton = document.getElementById("adminAddTeamButton");
 
   addButton.style.display =
-    sessionStorage.getItem("qp_admin_token")
-      ? "inline-block"
-      : "none";
+  sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode
+    ? "inline-block"
+    : "none";
 
   loadTeamList();
 }
@@ -1394,7 +1394,7 @@ async function openScheduleManagement() {
 
   const addButton = document.getElementById("adminAddScheduleButton");
 if (addButton) {
-  addButton.style.display = sessionStorage.getItem("qp_admin_token")
+  addButton.style.display = sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode
     ? "inline-block"
     : "none";
 }
@@ -2040,7 +2040,7 @@ if (teamEventSelect) {
   <strong>${event["賽事名稱"] || "未命名賽事"}</strong>
   <p>地點：${event["比賽地點"] || "未設定"}</p>
   <p>狀態：${event["賽事狀態"] || "未設定"}</p>
-  ${sessionStorage.getItem("qp_admin_token") ? `
+  ${sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode ? `
   <button onclick="editEvent('${event["賽事編號"]}')">
     編輯賽事
   </button>
@@ -2116,7 +2116,7 @@ async function loadTeamList() {
       `;
 
       // 只有管理員登入後才顯示編輯按鈕
-      if (sessionStorage.getItem("qp_admin_token")) {
+      if (sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode) {
         const editButton = document.createElement("button");
 
         editButton.textContent = "編輯球隊";
@@ -2231,7 +2231,7 @@ item.appendChild(teamInfo);
         "｜位置：" + (player["位置"] || "未設定");
 
       item.appendChild(details);
-if (sessionStorage.getItem("qp_admin_token")) {
+if (sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode) {
   const editButton = document.createElement("button");
   editButton.textContent = "編輯";
 
@@ -3030,9 +3030,9 @@ async function openPlayerManagement() {
   const addButton = document.getElementById("adminAddPlayerButton");
 
   addButton.style.display =
-    sessionStorage.getItem("qp_admin_token")
-      ? "inline-block"
-      : "none";
+  sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode
+    ? "inline-block"
+    : "none";
 await loadPlayerTeamOptions();
 loadPlayerList();
 }
@@ -3250,7 +3250,9 @@ console.log("收到登入回傳訊息", event.origin, event.data);
   const message = document.getElementById("adminLoginMessage");
 
   if (result.success) {
-    sessionStorage.setItem("qp_admin_token", result.token);
+  window.qpPublicMode = false;
+
+  sessionStorage.setItem("qp_admin_token", result.token);
     sessionStorage.setItem("qp_admin_name", result.adminName);
     sessionStorage.setItem("qp_admin_permission", result.permission);
 document.getElementById("adminLoginButton").textContent =
