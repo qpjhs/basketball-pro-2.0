@@ -1137,48 +1137,7 @@ if (addButton) {
       throw new Error(result.message || "讀取賽程失敗");
     }
 
-    const list = document.getElementById("scheduleList");
-    list.innerHTML = "";
-
-    if (!result.records || result.records.length === 0) {
-  list.textContent = "目前尚無賽程資料";
-} else {
-  result.records.forEach(match => {
-  const item = document.createElement("div");
-
-  item.style.padding = "15px";
-  item.style.margin = "12px 0";
-  item.style.background = "#f3f6fa";
-  item.style.borderRadius = "10px";
-  item.style.border = "1px solid #ddd";
-
-  item.innerHTML = `
-    <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
-    <p>組別：${match["組別"] || ""}</p>
-    <p>輪次：${match["賽程輪次"] || ""}</p>
-    <p>場地：${match["比賽場地"] || ""}</p>
-    <p>主隊：${scheduleTeams.find(t => String(t["球隊編號"]) === String(match["主隊編號"]))?.["球隊名稱"] || match["主隊編號"] || ""}</p>
-<p>客隊：${scheduleTeams.find(t => String(t["球隊編號"]) === String(match["客隊編號"]))?.["球隊名稱"] || match["客隊編號"] || ""}</p>
-    <p>狀態：${match["比賽狀態"] || ""}</p>
-
-    ${sessionStorage.getItem("qp_admin_token") ? `
-  <button onclick="editSchedule('${match["比賽編號"]}')">
-    ✏️ 編輯賽程
-  </button>
-
-  <button onclick="deleteSchedule('${match["比賽編號"]}')"
-          style="background:#dc3545; color:white; margin-left:8px;">
-    🗑️ 刪除賽程
-  </button>
-` : ""}
-  `;
-
-  list.appendChild(item);
-});
-}
-
-    if (status) {
-      status.textContent = "目前共有 " + result.records.length + " 筆賽程";
+    renderScheduleList();
     }
 
   } catch (error) {
@@ -1186,7 +1145,92 @@ if (addButton) {
     if (status) status.textContent = "賽程載入失敗：" + error.message;
   }
 }
+// 顯示賽程清單
+function renderScheduleList() {
+  const list = document.getElementById("scheduleList");
+  const status = document.getElementById("scheduleListStatus");
+  const dateFilter = document.getElementById("scheduleFilterDate");
 
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  let schedules = window.currentSchedules || [];
+
+  // 日期篩選
+  if (dateFilter && dateFilter.value) {
+    schedules = schedules.filter(match =>
+      String(match["比賽日期"] || "").slice(0, 10) === dateFilter.value
+    );
+  }
+
+  // 日期由早到晚排序
+  schedules.sort((a, b) => {
+    const dateA = String(a["比賽日期"] || "") + " " + String(a["比賽時間"] || "");
+    const dateB = String(b["比賽日期"] || "") + " " + String(b["比賽時間"] || "");
+    return dateA.localeCompare(dateB);
+  });
+
+  if (schedules.length === 0) {
+    list.textContent = "這個日期目前沒有比賽";
+  }
+
+  schedules.forEach(match => {
+    const item = document.createElement("div");
+
+    item.style.padding = "15px";
+    item.style.margin = "12px 0";
+    item.style.background = "#f3f6fa";
+    item.style.borderRadius = "10px";
+    item.style.border = "1px solid #ddd";
+
+    const homeTeam = scheduleTeams.find(
+      t => String(t["球隊編號"]) === String(match["主隊編號"])
+    );
+
+    const awayTeam = scheduleTeams.find(
+      t => String(t["球隊編號"]) === String(match["客隊編號"])
+    );
+
+    item.innerHTML = `
+      <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
+      <p>組別：${match["組別"] || ""}</p>
+      <p>輪次：${match["賽程輪次"] || ""}</p>
+      <p>場地：${match["比賽場地"] || ""}</p>
+      <p>主隊：${homeTeam?.["球隊名稱"] || match["主隊編號"] || ""}</p>
+      <p>客隊：${awayTeam?.["球隊名稱"] || match["客隊編號"] || ""}</p>
+      <p>狀態：${match["比賽狀態"] || ""}</p>
+
+      ${sessionStorage.getItem("qp_admin_token") ? `
+        <button onclick="editSchedule('${match["比賽編號"]}')">
+          ✏️ 編輯賽程
+        </button>
+
+        <button onclick="deleteSchedule('${match["比賽編號"]}')"
+                style="background:#dc3545;color:white;margin-left:8px;">
+          🗑️ 刪除賽程
+        </button>
+      ` : ""}
+    `;
+
+    list.appendChild(item);
+  });
+
+  if (status) {
+    status.textContent = "目前顯示 " + schedules.length + " 筆賽程";
+  }
+}
+
+// 選擇日期後篩選
+function filterScheduleByDate() {
+  renderScheduleList();
+}
+
+// 清除日期篩選
+function clearScheduleDateFilter() {
+  document.getElementById("scheduleFilterDate").value = "";
+  renderScheduleList();
+}
 // 關閉賽程管理
 function closeScheduleManagement() {
   document.getElementById("scheduleManagementPage").style.display = "none";
