@@ -507,6 +507,18 @@
   <option value="社男組">社男組</option>
   <option value="社女組">社女組</option>
 </select>
+  <br><br>
+
+<label for="scheduleFilterStatus">🏁 比賽狀態：</label>
+
+<select id="scheduleFilterStatus"
+        onchange="filterScheduleByDate()"
+        style="padding:10px; margin:8px;">
+  <option value="">全部狀態</option>
+  <option value="未開賽">未開賽</option>
+  <option value="比賽中">比賽中</option>
+  <option value="已完賽">已完賽</option>
+</select>
 <br><br>
   <label for="scheduleFilterDate">📅 選擇比賽日期：</label>
 
