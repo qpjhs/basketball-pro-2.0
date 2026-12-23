@@ -272,11 +272,13 @@
     <small>日期及組別查詢</small>
   </div>
 
-  <div class="item">
-    <div class="icon">🏀</div>
-    <strong>即時比分</strong>
-    <small>比賽比分資訊</small>
-  </div>
+  <div class="item"
+     onclick="openScoreManagement()"
+     style="cursor:pointer;">
+  <div class="icon">🏀</div>
+  <strong>即時比分</strong>
+  <small>比賽比分資訊</small>
+</div>
 
   <div class="item">
     <div class="icon">📊</div>
@@ -1482,7 +1484,14 @@ async function openScoreManagement() {
   // 關閉比分管理，返回管理後台
 function closeScoreManagement() {
   document.getElementById("scoreManagementPage").style.display = "none";
-  document.getElementById("managementDashboardPage").style.display = "block";
+
+  if (sessionStorage.getItem("qp_admin_token")) {
+    document.getElementById("managementDashboardPage").style.display = "block";
+  } else {
+    document.querySelector(".hero").style.display = "block";
+    document.querySelector(".section-title").style.display = "block";
+    document.querySelector(".grid").style.display = "grid";
+  }
 }
   // 顯示比分管理清單
 // 顯示比分管理清單
