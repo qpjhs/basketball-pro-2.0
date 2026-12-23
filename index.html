@@ -1483,94 +1483,162 @@ function renderScoreManagementList() {
 
   if (!list) return;
 
-  list.innerHTML = "";
-
   const schedules = window.currentSchedules || [];
   const scores = window.currentScores || [];
   const teams = window.scheduleTeams || [];
 
-  if (schedules.length === 0) {
-    list.textContent = "目前沒有賽程資料。";
-    return;
+  // 建立篩選器
+  let filterBox = document.getElementById("scoreFilters");
+
+  if (!filterBox) {
+    filterBox = document.createElement("div");
+    filterBox.id = "scoreFilters";
+    filterBox.style.cssText =
+      "display:flex;flex-wrap:wrap;gap:10px;margin:18px 0;";
+
+    list.parentNode.insertBefore(filterBox, list);
   }
 
-  schedules.forEach(match => {
-    const score = scores.find(item =>
-      String(item["比賽編號"]) === String(match["比賽編號"])
-    );
+  const dates = [...new Set(
+    schedules.map(m => m["比賽日期"]).filter(Boolean)
+  )].sort();
 
-    const home = teams.find(team =>
-      String(team["球隊編號"]) === String(match["主隊編號"])
-    );
+  const groups = [...new Set(
+    schedules.map(m => m["組別"]).filter(Boolean)
+  )].sort();
 
-    const away = teams.find(team =>
-      String(team["球隊編號"]) === String(match["客隊編號"])
-    );
+  const oldDate = document.getElementById("filterScoreDate")?.value || "";
+  const oldGroup = document.getElementById("filterScoreGroup")?.value || "";
+  const oldStatus = document.getElementById("filterScoreStatus")?.value || "";
 
-    const homeName = home?.["球隊名稱"] || "主隊";
-    const awayName = away?.["球隊名稱"] || "客隊";
+  filterBox.innerHTML = `
+    <select id="filterScoreDate" style="padding:10px;border-radius:8px;">
+      <option value="">全部日期</option>
+      ${dates.map(d => `<option value="${d}">${d}</option>`).join("")}
+    </select>
 
-    const gameStatus = score
-      ? (score["比賽狀態"] || "未開賽")
-      : "未開賽";
+    <select id="filterScoreGroup" style="padding:10px;border-radius:8px;">
+      <option value="">全部組別</option>
+      ${groups.map(g => `<option value="${g}">${g}</option>`).join("")}
+    </select>
 
-    let statusClass = "score-status-upcoming";
-    let statusLabel = "UPCOMING";
+    <select id="filterScoreStatus" style="padding:10px;border-radius:8px;">
+      <option value="">全部狀態</option>
+      <option value="未開賽">未開賽</option>
+      <option value="比賽中">比賽中</option>
+      <option value="已結束">已結束</option>
+    </select>
+  `;
 
-    if (gameStatus === "比賽中") {
-      statusClass = "score-status-live";
-      statusLabel = "LIVE";
-    } else if (gameStatus === "已結束") {
-      statusClass = "score-status-final";
-      statusLabel = "FINAL";
+  document.getElementById("filterScoreDate").value = oldDate;
+  document.getElementById("filterScoreGroup").value = oldGroup;
+  document.getElementById("filterScoreStatus").value = oldStatus;
+
+  const dateFilter = document.getElementById("filterScoreDate");
+  const groupFilter = document.getElementById("filterScoreGroup");
+  const statusFilter = document.getElementById("filterScoreStatus");
+
+  const render = () => {
+    list.innerHTML = "";
+
+    const filtered = schedules.filter(match => {
+      const score = scores.find(item =>
+        String(item["比賽編號"]) === String(match["比賽編號"])
+      );
+
+      const gameStatus = score
+        ? (score["比賽狀態"] || "未開賽")
+        : "未開賽";
+
+      return (
+        (!dateFilter.value || match["比賽日期"] === dateFilter.value) &&
+        (!groupFilter.value || match["組別"] === groupFilter.value) &&
+        (!statusFilter.value || gameStatus === statusFilter.value)
+      );
+    });
+
+    if (filtered.length === 0) {
+      list.textContent = "沒有符合條件的比賽。";
     }
 
-    const homeScore = score ? (score["主隊總分"] || 0) : "-";
-    const awayScore = score ? (score["客隊總分"] || 0) : "-";
+    filtered.forEach(match => {
+      const score = scores.find(item =>
+        String(item["比賽編號"]) === String(match["比賽編號"])
+      );
 
-    const item = document.createElement("div");
-    item.className = "score-match-card";
+      const home = teams.find(team =>
+        String(team["球隊編號"]) === String(match["主隊編號"])
+      );
 
-    item.innerHTML = `
-      <div class="score-match-header">
-        <span>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</span>
-        <span class="score-status ${statusClass}">
-          ${statusLabel}
-        </span>
-      </div>
+      const away = teams.find(team =>
+        String(team["球隊編號"]) === String(match["客隊編號"])
+      );
 
-      <div class="score-match-teams">
-        <div class="score-team-name">${homeName}</div>
+      const homeName = home?.["球隊名稱"] || "主隊";
+      const awayName = away?.["球隊名稱"] || "客隊";
 
-        <div>
-          <div class="score-match-number">
-            ${homeScore} : ${awayScore}
-          </div>
-          <div class="score-match-vs">VS</div>
+      const gameStatus = score
+        ? (score["比賽狀態"] || "未開賽")
+        : "未開賽";
+
+      let statusClass = "score-status-upcoming";
+      let statusLabel = "UPCOMING";
+
+      if (gameStatus === "比賽中") {
+        statusClass = "score-status-live";
+        statusLabel = "LIVE";
+      } else if (gameStatus === "已結束") {
+        statusClass = "score-status-final";
+        statusLabel = "FINAL";
+      }
+
+      const homeScore = score ? (score["主隊總分"] || 0) : "-";
+      const awayScore = score ? (score["客隊總分"] || 0) : "-";
+
+      const item = document.createElement("div");
+      item.className = "score-match-card";
+
+      item.innerHTML = `
+        <div class="score-match-header">
+          <span>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</span>
+          <span class="score-status ${statusClass}">${statusLabel}</span>
         </div>
 
-        <div class="score-team-name">${awayName}</div>
-      </div>
+        <div class="score-match-teams">
+          <div class="score-team-name">${homeName}</div>
+          <div>
+            <div class="score-match-number">${homeScore} : ${awayScore}</div>
+            <div class="score-match-vs">VS</div>
+          </div>
+          <div class="score-team-name">${awayName}</div>
+        </div>
 
-      <div class="score-match-footer">
-        <span>組別：${match["組別"] || "未設定"}</span>
+        <div class="score-match-footer">
+          <span>組別：${match["組別"] || "未設定"}</span>
+          ${
+            sessionStorage.getItem("qp_admin_token")
+            ? `<button onclick="openScoreInputForm('${match["比賽編號"]}')">
+                 ✏️ 登錄／修改比分
+               </button>`
+            : ""
+          }
+        </div>
+      `;
 
-        ${
-          sessionStorage.getItem("qp_admin_token")
-          ? `<button onclick="openScoreInputForm('${match["比賽編號"]}')">
-               ✏️ 登錄／修改比分
-             </button>`
-          : ""
-        }
-      </div>
-    `;
+      list.appendChild(item);
+    });
 
-    list.appendChild(item);
-  });
+    if (status) {
+      status.textContent =
+        "顯示 " + filtered.length + " 場／共 " + schedules.length + " 場比賽";
+    }
+  };
 
-  if (status) {
-    status.textContent = "共有 " + schedules.length + " 場比賽";
-  }
+  dateFilter.onchange = render;
+  groupFilter.onchange = render;
+  statusFilter.onchange = render;
+
+  render();
 }
   // 開啟比分輸入表單
 function openScoreInputForm(matchId) {
