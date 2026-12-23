@@ -1248,46 +1248,67 @@ if (dateFilter && dateFilter.value) {
     list.textContent = "這個日期目前沒有比賽";
   }
 
-  schedules.forEach(match => {
-    const item = document.createElement("div");
+  // 依日期分組顯示
+let currentDate = "";
 
-    item.style.padding = "15px";
-    item.style.margin = "12px 0";
-    item.style.background = "#f3f6fa";
-    item.style.borderRadius = "10px";
-    item.style.border = "1px solid #ddd";
+schedules.forEach(match => {
+  const matchDate = match["比賽日期"] || "";
 
-    const homeTeam = scheduleTeams.find(
-      t => String(t["球隊編號"]) === String(match["主隊編號"])
-    );
+  // 日期改變時，建立日期標題
+  if (matchDate !== currentDate) {
+    currentDate = matchDate;
 
-    const awayTeam = scheduleTeams.find(
-      t => String(t["球隊編號"]) === String(match["客隊編號"])
-    );
+    const dateTitle = document.createElement("div");
+    dateTitle.style.padding = "12px";
+    dateTitle.style.marginTop = "25px";
+    dateTitle.style.background = "#1e3a5f";
+    dateTitle.style.color = "white";
+    dateTitle.style.borderRadius = "8px";
+    dateTitle.style.fontWeight = "bold";
+    dateTitle.textContent = "📅 " + matchDate;
 
-    item.innerHTML = `
-      <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
-      <p>組別：${match["組別"] || ""}</p>
-      <p>輪次：${match["賽程輪次"] || ""}</p>
-      <p>場地：${match["比賽場地"] || ""}</p>
-      <p>主隊：${homeTeam?.["球隊名稱"] || match["主隊編號"] || ""}</p>
-      <p>客隊：${awayTeam?.["球隊名稱"] || match["客隊編號"] || ""}</p>
-      <p>狀態：${match["比賽狀態"] || ""}</p>
+    list.appendChild(dateTitle);
+  }
 
-      ${sessionStorage.getItem("qp_admin_token") ? `
-        <button onclick="editSchedule('${match["比賽編號"]}')">
-          ✏️ 編輯賽程
-        </button>
+  const item = document.createElement("div");
 
-        <button onclick="deleteSchedule('${match["比賽編號"]}')"
-                style="background:#dc3545;color:white;margin-left:8px;">
-          🗑️ 刪除賽程
-        </button>
-      ` : ""}
-    `;
+  item.style.padding = "15px";
+  item.style.margin = "12px 0";
+  item.style.background = "#f3f6fa";
+  item.style.borderRadius = "10px";
+  item.style.border = "1px solid #ddd";
 
-    list.appendChild(item);
-  });
+  const homeTeam = scheduleTeams.find(
+    t => String(t["球隊編號"]) === String(match["主隊編號"])
+  );
+
+  const awayTeam = scheduleTeams.find(
+    t => String(t["球隊編號"]) === String(match["客隊編號"])
+  );
+
+  item.innerHTML = `
+    <strong>${match["比賽時間"] || ""}</strong>
+    <p>組別：${match["組別"] || ""}</p>
+    <p>輪次：${match["賽程輪次"] || ""}</p>
+    <p>場地：${match["比賽場地"] || ""}</p>
+    <p>主隊：${homeTeam?.["球隊名稱"] || match["主隊編號"] || ""}</p>
+    <p>客隊：${awayTeam?.["球隊名稱"] || match["客隊編號"] || ""}</p>
+    <p>狀態：${match["比賽狀態"] || ""}</p>
+
+    ${sessionStorage.getItem("qp_admin_token") ? `
+      <button onclick="editSchedule('${match["比賽編號"]}')">
+        ✏️ 編輯賽程
+      </button>
+
+      <button onclick="deleteSchedule('${match["比賽編號"]}')"
+              style="background:#dc3545;color:white;margin-left:8px;">
+        🗑️ 刪除賽程
+      </button>
+    ` : ""}
+  `;
+
+  list.appendChild(item);
+});
 
   if (status) {
     status.textContent = "目前顯示 " + schedules.length + " 筆賽程";
