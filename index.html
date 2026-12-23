@@ -1353,8 +1353,8 @@ async function openScoreManagement() {
 
   try {
     const scheduleResult = await apiRequest("schedules");
-    const scoreResult = await apiRequest("scores");
-
+const scoreResult = await apiRequest("scores");
+const teamResult = await apiRequest("teams");
     if (!scheduleResult.success) {
       throw new Error("賽程資料讀取失敗");
     }
@@ -1365,6 +1365,7 @@ async function openScoreManagement() {
 
     window.currentSchedules = scheduleResult.records || [];
     window.currentScores = scoreResult.records || [];
+    window.scheduleTeams = teamResult.records || [];
     renderScoreManagementList();
 
     status.textContent =
