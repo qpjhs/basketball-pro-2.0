@@ -1446,6 +1446,52 @@ list.appendChild(item);
     status.textContent = "共有 " + schedules.length + " 場比賽";
   }
 }
+  // 開啟比分輸入表單
+function openScoreInputForm(matchId) {
+  const form = document.getElementById("scoreInputForm");
+  const message = document.getElementById("scoreFormMessage");
+
+  const score = (window.currentScores || []).find(item =>
+    String(item["比賽編號"]) === String(matchId)
+  );
+
+  document.getElementById("scoreMatchId").value = matchId;
+  document.getElementById("scoreFormTitle").textContent =
+    score ? "修改比賽比分" : "登錄比賽比分";
+
+  const fields = {
+    q1Home: "第一節主隊",
+    q1Away: "第一節客隊",
+    q2Home: "第二節主隊",
+    q2Away: "第二節客隊",
+    q3Home: "第三節主隊",
+    q3Away: "第三節客隊",
+    q4Home: "第四節主隊",
+    q4Away: "第四節客隊",
+    otHome: "延長賽主隊",
+    otAway: "延長賽客隊"
+  };
+
+  Object.entries(fields).forEach(([elementId, fieldName]) => {
+    document.getElementById(elementId).value =
+      score ? (score[fieldName] || 0) : 0;
+  });
+
+  document.getElementById("scoreGameStatus").value =
+    score ? (score["比賽狀態"] || "未開賽") : "未開賽";
+
+  message.textContent = "";
+
+  form.style.display = "block";
+  form.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  calculateScoreTotal();
+}
+
+// 關閉比分輸入表單
+function closeScoreInputForm() {
+  document.getElementById("scoreInputForm").style.display = "none";
+}
 // 顯示賽程清單
 function renderScheduleList() {
   const list = document.getElementById("scheduleList");
