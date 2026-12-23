@@ -1176,12 +1176,23 @@ function renderScheduleList() {
 
   let schedules = window.currentSchedules || [];
 
-  // 日期篩選
-  if (dateFilter && dateFilter.value) {
-    schedules = schedules.filter(match =>
-      String(match["比賽日期"] || "").slice(0, 10) === dateFilter.value
-    );
-  }
+ let schedules = [...(window.currentSchedules || [])];
+
+// 賽事篩選
+const eventFilter = document.getElementById("scheduleFilterEvent");
+
+if (eventFilter && eventFilter.value) {
+  schedules = schedules.filter(match =>
+    String(match["所屬賽事編號"]) === String(eventFilter.value)
+  );
+}
+
+// 日期篩選
+if (dateFilter && dateFilter.value) {
+  schedules = schedules.filter(match =>
+    String(match["比賽日期"] || "").slice(0, 10) === dateFilter.value
+  );
+}
 
   // 日期由早到晚排序
   schedules.sort((a, b) => {
