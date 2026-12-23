@@ -378,7 +378,67 @@
   <h2>🏀 比分管理</h2>
 
   <p id="scoreListStatus">正在載入比分資料...</p>
+<!-- 比分輸入表單 -->
+<div id="scoreInputForm"
+     style="display:none; margin:20px 0; padding:20px; background:#f3f6fa; border-radius:10px;">
 
+  <h3 id="scoreFormTitle">登錄比賽比分</h3>
+
+  <input type="hidden" id="scoreMatchId">
+
+  <table style="width:100%; text-align:center;">
+    <tr>
+      <th>節次</th>
+      <th>主隊</th>
+      <th>客隊</th>
+    </tr>
+    <tr>
+      <td>第一節</td>
+      <td><input type="number" id="q1Home" min="0" value="0"></td>
+      <td><input type="number" id="q1Away" min="0" value="0"></td>
+    </tr>
+    <tr>
+      <td>第二節</td>
+      <td><input type="number" id="q2Home" min="0" value="0"></td>
+      <td><input type="number" id="q2Away" min="0" value="0"></td>
+    </tr>
+    <tr>
+      <td>第三節</td>
+      <td><input type="number" id="q3Home" min="0" value="0"></td>
+      <td><input type="number" id="q3Away" min="0" value="0"></td>
+    </tr>
+    <tr>
+      <td>第四節</td>
+      <td><input type="number" id="q4Home" min="0" value="0"></td>
+      <td><input type="number" id="q4Away" min="0" value="0"></td>
+    </tr>
+    <tr>
+      <td>延長賽</td>
+      <td><input type="number" id="otHome" min="0" value="0"></td>
+      <td><input type="number" id="otAway" min="0" value="0"></td>
+    </tr>
+  </table>
+
+  <h3>
+    主隊總分：<span id="scoreTotalHome">0</span>
+    －
+    客隊總分：<span id="scoreTotalAway">0</span>
+  </h3>
+
+  <label>比賽狀態</label>
+  <select id="scoreGameStatus">
+    <option value="未開賽">未開賽</option>
+    <option value="比賽中">比賽中</option>
+    <option value="已結束">已結束</option>
+  </select>
+
+  <br><br>
+
+  <button onclick="saveCurrentScore()">💾 儲存比分</button>
+  <button onclick="closeScoreInputForm()">取消</button>
+
+  <p id="scoreFormMessage"></p>
+</div>
   <div id="scoreManagementList"></div>
 
 </section>     
@@ -1269,6 +1329,117 @@ if (eventFilter) {
   } catch (error) {
     console.error("賽程載入失敗：", error);
     if (status) status.textContent = "賽程載入失敗：" + error.message;
+  }
+}
+  // 開啟比分管理
+async function openScoreManagement() {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
+  document.getElementById("eventManagementPage").style.display = "none";
+  document.getElementById("teamManagementPage").style.display = "none";
+  document.getElementById("playerManagementPage").style.display = "none";
+  document.getElementById("scheduleManagementPage").style.display = "none";
+
+  document.getElementById("scoreManagementPage").style.display = "block";
+
+  const status = document.getElementById("scoreListStatus");
+  status.textContent = "正在載入比分資料...";
+
+  try {
+    const scheduleResult = await apiRequest("schedules");
+    const scoreResult = await apiRequest("scores");
+
+    if (!scheduleResult.success) {
+      throw new Error("賽程資料讀取失敗");
+    }
+
+    if (!scoreResult.success) {
+      throw new Error("比分資料讀取失敗");
+    }
+
+    window.currentSchedules = scheduleResult.records || [];
+    window.currentScores = scoreResult.records || [];
+    renderScoreManagementList();
+
+    status.textContent =
+      "賽程 " + window.currentSchedules.length +
+      " 筆，比分紀錄 " + window.currentScores.length + " 筆。";
+
+  } catch (error) {
+    console.error("比分載入失敗：", error);
+    status.textContent = "比分載入失敗：" + error.message;
+  }
+}
+  // 關閉比分管理，返回管理後台
+function closeScoreManagement() {
+  document.getElementById("scoreManagementPage").style.display = "none";
+  document.getElementById("managementDashboardPage").style.display = "block";
+}
+  // 顯示比分管理清單
+function renderScoreManagementList() {
+  const list = document.getElementById("scoreManagementList");
+  const status = document.getElementById("scoreListStatus");
+
+  if (!list) return;
+
+  list.innerHTML = "";
+
+  const schedules = window.currentSchedules || [];
+  const scores = window.currentScores || [];
+ const teams = typeof scheduleTeams !== "undefined" ? scheduleTeams : [];
+
+  if (schedules.length === 0) {
+    list.textContent = "目前沒有賽程資料。";
+    return;
+  }
+
+  schedules.forEach(match => {
+    const score = scores.find(item =>
+      String(item["比賽編號"]) === String(match["比賽編號"])
+    );
+
+    const home = teams.find(team =>
+      String(team["球隊編號"]) === String(match["主隊編號"])
+    );
+
+    const away = teams.find(team =>
+      String(team["球隊編號"]) === String(match["客隊編號"])
+    );
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:15px;margin:12px 0;background:#f3f6fa;border:1px solid #ddd;border-radius:10px;";
+
+    item.innerHTML = `
+  <strong>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</strong>
+
+  <p>
+    ${home?.["球隊名稱"] || match["主隊編號"] || "主隊"}
+    vs
+    ${away?.["球隊名稱"] || match["客隊編號"] || "客隊"}
+  </p>
+
+  <p>組別：${match["組別"] || ""}</p>
+
+  <p>目前比分：
+    ${score
+      ? (score["主隊總分"] || 0) + " : " + (score["客隊總分"] || 0)
+      : "尚未登錄"}
+  </p>
+
+  ${sessionStorage.getItem("qp_admin_token") ? `
+    <button onclick="openScoreInputForm('${match["比賽編號"]}')">
+      ✏️ 登錄／修改比分
+    </button>
+  ` : ""}
+`;
+list.appendChild(item);
+});
+
+  if (status) {
+    status.textContent = "共有 " + schedules.length + " 場比賽";
   }
 }
 // 顯示賽程清單
