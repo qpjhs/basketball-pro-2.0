@@ -1256,9 +1256,15 @@ function filterScheduleByDate() {
   renderScheduleList();
 }
 
-// 清除日期篩選
+// 清除所有賽程篩選
 function clearScheduleDateFilter() {
   document.getElementById("scheduleFilterDate").value = "";
+
+  const eventFilter = document.getElementById("scheduleFilterEvent");
+  if (eventFilter) {
+    eventFilter.value = "";
+  }
+
   renderScheduleList();
 }
 // 關閉賽程管理
