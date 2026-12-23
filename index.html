@@ -1393,7 +1393,7 @@ function renderScoreManagementList() {
 
   const schedules = window.currentSchedules || [];
   const scores = window.currentScores || [];
- const teams = typeof scheduleTeams !== "undefined" ? scheduleTeams : [];
+ const teams = window.scheduleTeams || [];
 
   if (schedules.length === 0) {
     list.textContent = "目前沒有賽程資料。";
