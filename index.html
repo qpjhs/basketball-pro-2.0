@@ -1530,6 +1530,58 @@ function calculateScoreTotal() {
   document.getElementById("scoreTotalHome").textContent = homeTotal;
   document.getElementById("scoreTotalAway").textContent = awayTotal;
 }
+  // 儲存目前比賽比分
+async function saveCurrentScore() {
+  const message = document.getElementById("scoreFormMessage");
+  const matchId = document.getElementById("scoreMatchId").value;
+
+  if (!matchId) {
+    message.textContent = "找不到比賽編號";
+    return;
+  }
+
+  const getValue = id =>
+    Number(document.getElementById(id).value) || 0;
+
+  const scoreData = {
+    "比賽編號": matchId,
+    "第一節主隊": getValue("q1Home"),
+    "第一節客隊": getValue("q1Away"),
+    "第二節主隊": getValue("q2Home"),
+    "第二節客隊": getValue("q2Away"),
+    "第三節主隊": getValue("q3Home"),
+    "第三節客隊": getValue("q3Away"),
+    "第四節主隊": getValue("q4Home"),
+    "第四節客隊": getValue("q4Away"),
+    "延長賽主隊": getValue("otHome"),
+    "延長賽客隊": getValue("otAway"),
+    "主隊總分": getValue("q1Home") + getValue("q2Home") +
+      getValue("q3Home") + getValue("q4Home") + getValue("otHome"),
+    "客隊總分": getValue("q1Away") + getValue("q2Away") +
+      getValue("q3Away") + getValue("q4Away") + getValue("otAway"),
+    "比賽狀態": document.getElementById("scoreGameStatus").value
+  };
+
+  message.textContent = "正在儲存比分，請稍候...";
+
+  try {
+    const result = await saveBasketballScore(scoreData);
+
+    if (!result || !result.success) {
+      throw new Error(result?.message || "儲存失敗");
+    }
+
+    message.textContent = "比分儲存成功！";
+
+    const scoreResult = await apiRequest("scores");
+    window.currentScores = scoreResult.records || [];
+    renderScoreManagementList();
+
+  } catch (error) {
+    console.error("比分儲存失敗：", error);
+    message.textContent = "儲存失敗：" + error.message;
+  }
+}
 // 顯示賽程清單
 function renderScheduleList() {
   const list = document.getElementById("scheduleList");
