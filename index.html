@@ -1137,7 +1137,19 @@ if (addButton) {
 
   try {
     await loadScheduleOptions();
+// 載入賽事篩選選單
+const eventFilter = document.getElementById("scheduleFilterEvent");
 
+if (eventFilter) {
+  eventFilter.innerHTML = '<option value="">全部賽事</option>';
+
+  (scheduleEvents || []).forEach(event => {
+    const option = document.createElement("option");
+    option.value = event["賽事編號"];
+    option.textContent = event["賽事名稱"];
+    eventFilter.appendChild(option);
+  });
+}
     const result = await apiRequest("schedules");
     window.currentSchedules = result.records || [];
 
