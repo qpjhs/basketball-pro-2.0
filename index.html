@@ -1433,7 +1433,7 @@ function renderScoreManagementList() {
       ? (score["主隊總分"] || 0) + " : " + (score["客隊總分"] || 0)
       : "尚未登錄"}
   </p>
-
+<p>比賽狀態：${score ? (score["比賽狀態"] || "未開賽") : "未開賽"}</p>
   ${sessionStorage.getItem("qp_admin_token") ? `
     <button onclick="openScoreInputForm('${match["比賽編號"]}')">
       ✏️ 登錄／修改比分
