@@ -1304,9 +1304,12 @@ function clearScheduleDateFilter() {
   document.getElementById("scheduleFilterDate").value = "";
 
   const eventFilter = document.getElementById("scheduleFilterEvent");
-  if (eventFilter) {
-    eventFilter.value = "";
-  }
+  const groupFilter = document.getElementById("scheduleFilterGroup");
+  const statusFilter = document.getElementById("scheduleFilterStatus");
+
+  if (eventFilter) eventFilter.value = "";
+  if (groupFilter) groupFilter.value = "";
+  if (statusFilter) statusFilter.value = "";
 
   renderScheduleList();
 }
