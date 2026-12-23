@@ -483,7 +483,15 @@
 <!-- 賽程日期切換 -->
 <div id="scheduleDateFilter"
      style="margin:20px 0; padding:15px; background:#f3f6fa; border-radius:10px;">
+<label for="scheduleFilterEvent">🏆 選擇賽事：</label>
 
+<select id="scheduleFilterEvent"
+        onchange="filterScheduleByDate()"
+        style="padding:10px; margin:8px;">
+  <option value="">全部賽事</option>
+</select>
+
+<br><br>
   <label for="scheduleFilterDate">📅 選擇比賽日期：</label>
 
   <input
