@@ -1222,7 +1222,14 @@ if (groupFilter && groupFilter.value) {
     String(match["組別"] || "") === String(groupFilter.value)
   );
 }
+// 比賽狀態篩選
+const statusFilter = document.getElementById("scheduleFilterStatus");
 
+if (statusFilter && statusFilter.value) {
+  schedules = schedules.filter(match =>
+    String(match["比賽狀態"] || "") === String(statusFilter.value)
+  );
+}
 // 日期篩選
 if (dateFilter && dateFilter.value) {
   schedules = schedules.filter(match =>
