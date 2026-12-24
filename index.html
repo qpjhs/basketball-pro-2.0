@@ -3336,6 +3336,22 @@ document.getElementById("adminLoginStatus").textContent = "已登入：" + resul
     message.style.color = "red";
   }
 });
+      // 教練登入表單送出
+const coachForm = document.getElementById("coachLoginForm");
+
+if (coachForm) {
+  coachForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const adminForm = document.getElementById("adminLoginForm");
+
+    coachForm.method = "POST";
+    coachForm.action = adminForm.action;
+    coachForm.target = "adminLoginFrame";
+
+    coachForm.submit();
+  });
+}
       // 教練登入結果處理
 window.addEventListener("message", function(event) {
   if (
