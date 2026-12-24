@@ -3271,6 +3271,97 @@ document.getElementById("adminLoginStatus").textContent = "已登入：" + resul
     message.style.color = "red";
   }
 });
-</script>
+// ===============================
+// 訪客球隊名單
+// ===============================
+async function openPublicTeamList() {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
+  document.getElementById("eventManagementPage").style.display = "none";
+  document.getElementById("teamManagementPage").style.display = "none";
+  document.getElementById("playerManagementPage").style.display = "none";
+  document.getElementById("scheduleManagementPage").style.display = "none";
+  document.getElementById("scoreManagementPage").style.display = "none";
+
+  let page = document.getElementById("publicTeamListPage");
+
+  if (!page) {
+    page = document.createElement("section");
+    page.id = "publicTeamListPage";
+    page.style.cssText =
+      "max-width:1100px;margin:30px auto;padding:25px 18px;";
+
+    page.innerHTML = `
+      <button onclick="closePublicTeamList()"
+        style="padding:10px 18px;cursor:pointer;">
+        ← 返回首頁
+      </button>
+      <h2>🏀 球隊名單</h2>
+      <p id="publicTeamListStatus">正在載入球隊資料...</p>
+      <div id="publicTeamList"></div>
+    `;
+
+    document.body.appendChild(page);
+  }
+
+  page.style.display = "block";
+
+  const status = document.getElementById("publicTeamListStatus");
+  const list = document.getElementById("publicTeamList");
+
+  status.textContent = "正在載入球隊資料...";
+  list.innerHTML = "";
+
+  try {
+    const result = await apiRequest("teams");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    if (!result.records || result.records.length === 0) {
+      status.textContent = "目前沒有球隊資料";
+      return;
+    }
+
+    status.textContent = "目前共有 " + result.records.length + " 支球隊";
+
+    result.records.forEach(team => {
+      const item = document.createElement("div");
+
+      item.style.cssText =
+        "padding:18px;margin:12px 0;background:#f3f6fa;border-radius:10px;";
+
+      const name = document.createElement("h3");
+      name.textContent = team["球隊名稱"] || "未命名球隊";
+
+      const shortName = document.createElement("p");
+      shortName.textContent = "簡稱：" + (team["球隊簡稱"] || "未設定");
+
+      const group = document.createElement("p");
+      group.textContent = "組別：" + (team["組別"] || "未設定");
+
+      const coach = document.createElement("p");
+      coach.textContent = "教練：" + (team["教練姓名"] || "未設定");
+
+      item.append(name, shortName, group, coach);
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    status.textContent = "球隊資料讀取失敗：" + error.message;
+  }
+}
+
+function closePublicTeamList() {
+  document.getElementById("publicTeamListPage").style.display = "none";
+
+  document.querySelector(".hero").style.display = "block";
+  document.querySelector(".section-title").style.display = "block";
+  document.querySelector(".grid").style.display = "grid";
+}
+    </script>
       </body>
 </html>
