@@ -3446,9 +3446,9 @@ async function openPublicTeamList() {
               else if (pathMatch) fileId = pathMatch[1];
 
               photo.src = fileId
-                ? "https://drive.google.com/thumbnail?id=&quot; +
-                  fileId + "&sz=w400"
-                : photoUrl;
+  ? "https://drive.google.com/thumbnail?id=" +
+    fileId + "&sz=w400"
+  : photoUrl;
 
               photo.alt = player["球員姓名"] || "球員照片";
               photo.style.cssText =
