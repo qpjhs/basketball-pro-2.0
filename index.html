@@ -3533,7 +3533,11 @@ window.addEventListener("message", function(event) {
     sessionStorage.setItem("qp_coach_team_id", result.teamId);
 
     document.getElementById("coachLoginPanel").style.display = "none";
+document.getElementById("coachPlayerManagementPage").style.display = "block";
 
+document.getElementById("managementDashboardPage").style.display = "none";
+
+loadCoachPlayerList();
     message.textContent = "教練登入成功！";
     message.style.color = "green";
 
