@@ -3233,7 +3233,49 @@ function updateScheduleTeamOptions() {
     </button>
   </div>
 </div>
+<!-- 教練登入視窗 -->
+<div id="coachLoginPanel"
+     style="display:none;position:fixed;inset:0;
+     background:#0009;z-index:10001;
+     align-items:center;justify-content:center;">
 
+  <div style="background:white;padding:25px;
+       border-radius:12px;width:300px;max-width:90%;">
+
+    <h3>教練登入</h3>
+
+    <form id="coachLoginForm">
+      <input type="hidden" name="action" value="coachLogin">
+
+      <input type="text"
+             name="account"
+             id="coachAccount"
+             placeholder="教練登入帳號"
+             required
+             style="width:100%;padding:10px;margin:8px 0;box-sizing:border-box;">
+
+      <input type="password"
+             name="password"
+             id="coachPassword"
+             placeholder="登入密碼"
+             required
+             style="width:100%;padding:10px;margin:8px 0;box-sizing:border-box;">
+
+      <button type="submit"
+              style="width:100%;padding:10px;">
+        教練登入
+      </button>
+    </form>
+
+    <p id="coachLoginMessage"></p>
+
+    <button type="button"
+            onclick="document.getElementById('coachLoginPanel').style.display='none'">
+      關閉
+    </button>
+
+  </div>
+</div>
 <!-- 登入結果接收框架 -->
 <iframe name="adminLoginFrame" style="display:none;"></iframe>
     <script>
