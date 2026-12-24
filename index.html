@@ -3289,8 +3289,9 @@ window.addEventListener("message", function(event) {
   !event.data ||
   (
     event.data.type !== "QP_ADMIN_LOGIN_RESULT" &&
-    event.data.type !== "QP_PLAYER_PHOTO_RESULT" &&
-    event.data.type !== "QP_SCORE_SAVE_RESULT"
+event.data.type !== "QP_PLAYER_PHOTO_RESULT" &&
+event.data.type !== "QP_SCORE_SAVE_RESULT" &&
+event.data.type !== "QP_COACH_LOGIN_RESULT"
   )
 ) {
   return;
@@ -3332,6 +3333,41 @@ document.getElementById("adminLoginStatus").textContent = "已登入：" + resul
     message.style.color = "green";
   } else {
     message.textContent = result.message || "登入失敗";
+    message.style.color = "red";
+  }
+});
+      // 教練登入結果處理
+window.addEventListener("message", function(event) {
+  if (
+    event.origin !== "https://script.google.com&quot; &&
+    !event.origin.endsWith(".googleusercontent.com")
+  ) {
+    return;
+  }
+
+  if (
+    !event.data ||
+    event.data.type !== "QP_COACH_LOGIN_RESULT"
+  ) {
+    return;
+  }
+
+  const result = event.data.payload;
+  const message = document.getElementById("coachLoginMessage");
+
+  if (result.success) {
+    sessionStorage.setItem("qp_coach_token", result.token);
+    sessionStorage.setItem("qp_coach_name", result.coachName);
+    sessionStorage.setItem("qp_coach_team_id", result.teamId);
+
+    document.getElementById("coachLoginPanel").style.display = "none";
+
+    message.textContent = "教練登入成功！";
+    message.style.color = "green";
+
+    alert("教練登入成功！");
+  } else {
+    message.textContent = result.message || "教練登入失敗";
     message.style.color = "red";
   }
 });
