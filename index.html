@@ -3348,7 +3348,8 @@ async function openPublicTeamList() {
       return;
     }
 
-    status.textContent = "目前共有 " + result.records.length + " 支球隊";
+    status.textContent =
+      "目前共有 " + result.records.length + " 支球隊";
 
     result.records.forEach(team => {
       const item = document.createElement("div");
@@ -3357,27 +3358,149 @@ async function openPublicTeamList() {
         "padding:18px;margin:12px 0;background:#f3f6fa;border-radius:10px;";
 
       const name = document.createElement("h3");
-name.textContent = team["球隊名稱"] || "未命名球隊";
+      name.textContent = team["球隊名稱"] || "未命名球隊";
 
-const shortName = document.createElement("p");
-shortName.textContent = "簡稱：" + (team["球隊簡稱"] || "未設定");
+      const shortName = document.createElement("p");
+      shortName.textContent =
+        "簡稱：" + (team["球隊簡稱"] || "未設定");
 
-const group = document.createElement("p");
-group.textContent = "組別：" + (team["組別"] || "未設定");
+      const group = document.createElement("p");
+      group.textContent =
+        "組別：" + (team["組別"] || "未設定");
 
-const coach = document.createElement("p");
-coach.textContent = "教練：" + (team["教練"] || "未設定");
+      const coach = document.createElement("p");
+      coach.textContent =
+        "教練：" + (team["教練"] || "未設定");
 
-const assistantCoach = document.createElement("p");
-assistantCoach.textContent = "助理教練：" + (team["助理教練"] || "未設定");
+      const assistantCoach = document.createElement("p");
+      assistantCoach.textContent =
+        "助理教練：" + (team["助理教練"] || "未設定");
 
-const manager = document.createElement("p");
-manager.textContent = "管理：" + (team["管理"] || "未設定");
+      const manager = document.createElement("p");
+      manager.textContent =
+        "管理：" + (team["管理"] || "未設定");
 
-const leader = document.createElement("p");
-leader.textContent = "領隊：" + (team["領隊"] || "未設定");
+      const leader = document.createElement("p");
+      leader.textContent =
+        "領隊：" + (team["領隊"] || "未設定");
 
-item.append(name, shortName, group, coach, assistantCoach, manager, leader);
+      const button = document.createElement("button");
+      button.textContent = "查看這支球隊的球員";
+      button.style.cssText =
+        "padding:10px 16px;margin-top:8px;cursor:pointer;";
+
+      const playerArea = document.createElement("div");
+      playerArea.style.cssText =
+        "margin-top:15px;padding-top:12px;border-top:1px solid #ddd;";
+
+      button.onclick = async function() {
+        if (playerArea.dataset.loaded === "true") {
+          playerArea.style.display =
+            playerArea.style.display === "none" ? "block" : "none";
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = "正在載入球員...";
+
+        try {
+          const playerResult = await apiRequest("players");
+
+          if (!playerResult.success) {
+            throw new Error(playerResult.message || "球員資料讀取失敗");
+          }
+
+          const players = (playerResult.records || []).filter(player =>
+            String(player["所屬球隊編號"]) ===
+            String(team["球隊編號"])
+          );
+
+          playerArea.innerHTML = "";
+
+          const title = document.createElement("h4");
+          title.textContent = "🏀 " +
+            (team["球隊名稱"] || "球隊") + " 球員名單";
+          playerArea.appendChild(title);
+
+          if (players.length === 0) {
+            const empty = document.createElement("p");
+            empty.textContent = "目前沒有球員資料";
+            playerArea.appendChild(empty);
+          }
+
+          players.forEach(player => {
+            const card = document.createElement("div");
+            card.style.cssText =
+              "display:flex;gap:14px;align-items:center;padding:12px;margin:10px 0;background:white;border-radius:8px;";
+
+            const photoUrl = player["球員照片"] || "";
+
+            if (photoUrl) {
+              const photo = document.createElement("img");
+
+              let fileId = "";
+              const idMatch = photoUrl.match(/[?&]id=([^&]+)/);
+              const pathMatch = photoUrl.match(/\/d\/([^/]+)/);
+
+              if (idMatch) fileId = idMatch[1];
+              else if (pathMatch) fileId = pathMatch[1];
+
+              photo.src = fileId
+                ? "https://drive.google.com/thumbnail?id=&quot; +
+                  fileId + "&sz=w400"
+                : photoUrl;
+
+              photo.alt = player["球員姓名"] || "球員照片";
+              photo.style.cssText =
+                "width:85px;height:85px;object-fit:cover;border-radius:8px;";
+
+              card.appendChild(photo);
+            }
+
+            const info = document.createElement("div");
+
+            const playerName = document.createElement("strong");
+            playerName.textContent =
+              player["球員姓名"] || "未命名球員";
+
+            const details = document.createElement("p");
+            details.style.margin = "6px 0 0";
+            details.textContent =
+              "背號：" + (player["背號"] || "未設定") +
+              "｜年級：" + (player["年級"] || "未設定") +
+              "｜身高：" + (player["身高"] || "未設定") +
+              "｜位置：" + (player["位置"] || "未設定");
+
+            info.append(playerName, details);
+            card.appendChild(info);
+            playerArea.appendChild(card);
+          });
+
+          playerArea.dataset.loaded = "true";
+          button.textContent = "收起球員名單";
+          playerArea.style.display = "block";
+
+        } catch (error) {
+          playerArea.textContent =
+            "球員資料讀取失敗：" + error.message;
+          button.textContent = "重新載入球員";
+        } finally {
+          button.disabled = false;
+        }
+      };
+
+      item.append(
+        name,
+        shortName,
+        group,
+        coach,
+        assistantCoach,
+        manager,
+        leader,
+        button,
+        playerArea
+      );
+
       list.appendChild(item);
     });
 
