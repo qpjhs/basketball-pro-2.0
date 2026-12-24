@@ -1080,7 +1080,72 @@
   <div id="playerList" style="margin-top:20px;"></div>
 
 </section>
-      </main>
+    <!-- 教練專屬球員管理頁面 -->
+<section id="coachPlayerManagementPage"
+         style="display:none;max-width:1000px;margin:30px auto;padding:20px;">
+
+  <h2>🏀 教練專屬球員管理</h2>
+
+  <p>
+    所屬球隊：
+    <strong id="coachTeamName"></strong>
+  </p>
+
+  <button type="button" onclick="loadCoachPlayerList()">
+    🔄 更新球員名單
+  </button>
+
+  <button type="button" onclick="openCoachAddPlayerForm()">
+    ➕ 新增球員
+  </button>
+
+  <div id="coachPlayerMessage"
+       style="margin:15px 0;color:#555;">
+  </div>
+
+  <div id="coachPlayerList"
+       style="margin-top:20px;">
+  </div>
+
+  <div id="coachAddPlayerForm" style="display:none;">
+    <h3>新增球員</h3>
+
+    <label>球員姓名</label>
+    <input id="coachNewPlayerName" type="text">
+
+    <label>背號</label>
+    <input id="coachNewPlayerNumber" type="text">
+
+    <label>年級</label>
+    <input id="coachNewPlayerGrade" type="text">
+
+    <label>身高</label>
+    <input id="coachNewPlayerHeight" type="number">
+
+    <label>位置</label>
+    <input id="coachNewPlayerPosition" type="text">
+
+    <label>球員照片</label>
+    <input id="coachNewPlayerPhoto" type="file"
+           accept="image/jpeg,image/png,image/webp">
+
+    <label>備註</label>
+    
+    <input id="coachNewPlayerNote" type="text">
+
+    <br><br>
+
+    <button type="button" onclick="saveCoachNewPlayer()">
+      儲存球員
+    </button>
+
+    <button type="button" onclick="closeCoachAddPlayerForm()">
+      取消
+    </button>
+  </div>
+
+</section>
+</main>
 
 <footer>
   BASKETBALL PRO 2.0 卓浩揚  © 2026
@@ -3698,6 +3763,176 @@ function closePublicTeamList() {
   document.querySelector(".section-title").style.display = "block";
   document.querySelector(".grid").style.display = "grid";
 }
+   // ========================================
+// 教練專屬球員管理功能
+// ========================================
+
+// 讀取教練球員名單
+async function loadCoachPlayerList() {
+  const token = sessionStorage.getItem("qp_coach_token");
+  const list = document.getElementById("coachPlayerList");
+  const message = document.getElementById("coachPlayerMessage");
+
+  if (!token) {
+    message.textContent = "登入已失效，請重新登入";
+    return;
+  }
+
+  message.textContent = "正在讀取球員資料...";
+  list.innerHTML = "";
+
+  try {
+    const result = await apiRequest("coachPlayers", {
+      token: token
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取失敗");
+    }
+
+    document.getElementById("coachTeamName").textContent =
+      result.teamName || "";
+
+    if (!result.records || result.records.length === 0) {
+      message.textContent = "目前尚無球員資料";
+      return;
+    }
+
+    message.textContent =
+      "目前共有 " + result.records.length + " 位球員";
+
+    result.records.forEach(player => {
+      const card = document.createElement("div");
+
+      card.style.cssText =
+        "padding:15px;margin:10px 0;background:#f3f5f8;" +
+        "border-radius:10px;border:1px solid #ddd;";
+
+      const name = document.createElement("h3");
+      name.textContent = player["球員姓名"] || "未命名球員";
+
+      const detail = document.createElement("p");
+      detail.textContent =
+        "背號：" + (player["背號"] || "-") +
+        "｜年級：" + (player["年級"] || "-") +
+        "｜身高：" + (player["身高"] || "-") + " cm" +
+        "｜位置：" + (player["位置"] || "-");
+
+      card.appendChild(name);
+      card.appendChild(detail);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    message.textContent = "讀取失敗：" + error.message;
+  }
+}
+
+
+// 開啟新增球員表單
+function openCoachAddPlayerForm() {
+  document.getElementById("coachAddPlayerForm").style.display = "block";
+}
+
+
+// 關閉新增球員表單
+function closeCoachAddPlayerForm() {
+  document.getElementById("coachAddPlayerForm").style.display = "none";
+}
+
+
+// 新增球員
+function saveCoachNewPlayer() {
+  const token = sessionStorage.getItem("qp_coach_token");
+
+  const name = document.getElementById("coachNewPlayerName").value.trim();
+
+  if (!token) {
+    alert("請重新登入教練帳號");
+    return;
+  }
+
+  if (!name) {
+    alert("請輸入球員姓名");
+    return;
+  }
+
+  const params = {
+    action: "coachSavePlayer",
+    token: token,
+    op: "add",
+    "球員姓名": name,
+    "背號": document.getElementById("coachNewPlayerNumber").value,
+    "年級": document.getElementById("coachNewPlayerGrade").value,
+    "身高": document.getElementById("coachNewPlayerHeight").value,
+    "位置": document.getElementById("coachNewPlayerPosition").value,
+    "球員照片": "",
+    "備註": document.getElementById("coachNewPlayerNote").value
+  };
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "adminLoginFrame";
+  form.style.display = "none";
+
+  Object.keys(params).forEach(key => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = params[key];
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+
+  window.coachPlayerSaveForm = form;
+  document.getElementById("coachPlayerMessage").textContent =
+    "正在新增球員...";
+
+  form.submit();
+}
+
+
+// 接收新增球員結果
+window.addEventListener("message", function(event) {
+  if (
+    event.origin !== "https://script.google.com&quot; &&
+    !event.origin.endsWith(".googleusercontent.com")
+  ) {
+    return;
+  }
+
+  if (
+    !event.data ||
+    event.data.type !== "QP_COACH_SAVE_PLAYER_RESULT"
+  ) {
+    return;
+  }
+
+  const result = event.data.payload;
+
+  if (window.coachPlayerSaveForm) {
+    window.coachPlayerSaveForm.remove();
+    window.coachPlayerSaveForm = null;
+  }
+
+  if (result.success) {
+    alert("球員新增成功！");
+    closeCoachAddPlayerForm();
+
+    document.getElementById("coachNewPlayerName").value = "";
+    document.getElementById("coachNewPlayerNumber").value = "";
+    document.getElementById("coachNewPlayerGrade").value = "";
+    document.getElementById("coachNewPlayerHeight").value = "";
+    document.getElementById("coachNewPlayerPosition").value = "";
+    document.getElementById("coachNewPlayerNote").value = "";
+
+    loadCoachPlayerList();
+  } else {
+    alert("新增失敗：" + (result.message || "請稍後再試"));
+  }
+});
     </script>
       </body>
 </html>
