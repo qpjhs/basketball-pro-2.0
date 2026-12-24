@@ -3357,18 +3357,27 @@ async function openPublicTeamList() {
         "padding:18px;margin:12px 0;background:#f3f6fa;border-radius:10px;";
 
       const name = document.createElement("h3");
-      name.textContent = team["球隊名稱"] || "未命名球隊";
+name.textContent = team["球隊名稱"] || "未命名球隊";
 
-      const shortName = document.createElement("p");
-      shortName.textContent = "簡稱：" + (team["球隊簡稱"] || "未設定");
+const shortName = document.createElement("p");
+shortName.textContent = "簡稱：" + (team["球隊簡稱"] || "未設定");
 
-      const group = document.createElement("p");
-      group.textContent = "組別：" + (team["組別"] || "未設定");
+const group = document.createElement("p");
+group.textContent = "組別：" + (team["組別"] || "未設定");
 
-      const coach = document.createElement("p");
-      coach.textContent = "教練：" + (team["教練"] || "未設定");
+const coach = document.createElement("p");
+coach.textContent = "教練：" + (team["教練"] || "未設定");
 
-      item.append(name, shortName, group, coach);
+const assistantCoach = document.createElement("p");
+assistantCoach.textContent = "助理教練：" + (team["助理教練"] || "未設定");
+
+const manager = document.createElement("p");
+manager.textContent = "管理：" + (team["管理"] || "未設定");
+
+const leader = document.createElement("p");
+leader.textContent = "領隊：" + (team["領隊"] || "未設定");
+
+item.append(name, shortName, group, coach, assistantCoach, manager, leader);
       list.appendChild(item);
     });
 
