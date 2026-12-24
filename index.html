@@ -596,9 +596,13 @@
   <label>教練姓名</label>
   <input id="teamCoach" type="text" placeholder="請輸入教練姓名">
 
-  <label>助理教練姓名</label>
-  <input id="teamNote" type="text" placeholder="選填">
+  <label>助理教練</label>
+<input id="teamAssistantCoach" type="text" placeholder="請輸入助理教練姓名">
+<label>管理</label>
+<input id="teamManager" type="text" placeholder="請輸入管理姓名">
 
+<label>領隊</label>
+<input id="teamLeader" type="text" placeholder="請輸入領隊姓名">
   <br><br>
 
   <button onclick="saveNewTeam()">儲存球隊</button>
@@ -640,8 +644,14 @@
   <label>教練姓名</label>
   <input id="editTeamCoach" type="text">
 
-  <label>助理教練姓名</label>
-  <input id="editTeamNote" type="text">
+  <label>助理教練</label>
+<input id="editTeamAssistantCoach" type="text">
+
+<label>管理</label>
+<input id="editTeamManager" type="text">
+
+<label>領隊</label>
+<input id="editTeamLeader" type="text">
 
   <br><br>
 
@@ -1282,11 +1292,16 @@ eventSelect.value = team["所屬賽事編號"] || "";
       team["組別"] || "";
 
     document.getElementById("editTeamCoach").value =
-      team["教練姓名"] || "";
+  team["教練"] || "";
 
-    document.getElementById("editTeamNote").value =
-      team["備註"] || "";
+document.getElementById("editTeamAssistantCoach").value =
+  team["助理教練"] || "";
 
+document.getElementById("editTeamManager").value =
+  team["管理"] || "";
+
+document.getElementById("editTeamLeader").value =
+  team["領隊"] || "";
     document.getElementById("addTeamForm").style.display = "none";
     document.getElementById("editTeamForm").style.display = "block";
 
@@ -1322,8 +1337,10 @@ async function saveTeamEdit() {
     "球隊簡稱": document.getElementById("editTeamShortName").value.trim(),
     "球隊LOGO": document.getElementById("editTeamLogo").value.trim(),
     "組別": document.getElementById("editTeamGroup").value.trim(),
-    "教練姓名": document.getElementById("editTeamCoach").value.trim(),
-    "備註": document.getElementById("editTeamNote").value.trim()
+    "教練": document.getElementById("editTeamCoach").value.trim(),
+"助理教練": document.getElementById("editTeamAssistantCoach").value.trim(),
+"管理": document.getElementById("editTeamManager").value.trim(),
+"領隊": document.getElementById("editTeamLeader").value.trim()
   };
 
   try {
@@ -2726,8 +2743,10 @@ async function saveNewTeam() {
     "球隊簡稱": document.getElementById("teamShortName").value.trim(),
     "球隊LOGO": document.getElementById("teamLogo").value.trim(),
     "組別": document.getElementById("teamGroup").value.trim(),
-    "教練姓名": document.getElementById("teamCoach").value.trim(),
-    "備註": document.getElementById("teamNote").value.trim(),
+    "教練": document.getElementById("teamCoach").value.trim(),
+"助理教練": document.getElementById("teamAssistantCoach").value.trim(),
+"管理": document.getElementById("teamManager").value.trim(),
+"領隊": document.getElementById("teamLeader").value.trim()
     token: sessionStorage.getItem("qp_admin_token")
   };
 
