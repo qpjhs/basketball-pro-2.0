@@ -2132,7 +2132,7 @@ async function loadTeamList() {
         <strong>${team["球隊名稱"] || "未命名球隊"}</strong>
         <p>簡稱：${team["球隊簡稱"] || "未設定"}</p>
         <p>組別：${team["組別"] || "未設定"}</p>
-        <p>教練：${team["教練姓名"] || "未設定"}</p>
+        <p>教練：${team["教練"] || "未設定"}</p>
         <p>助理教練：${team["助理教練"] || "未設定"}</p>
 <p>管理：${team["管理"] || "未設定"}</p>
 <p>領隊：${team["領隊"] || "未設定"}</p>
@@ -3366,7 +3366,7 @@ async function openPublicTeamList() {
       group.textContent = "組別：" + (team["組別"] || "未設定");
 
       const coach = document.createElement("p");
-      coach.textContent = "教練：" + (team["教練姓名"] || "未設定");
+      coach.textContent = "教練：" + (team["教練"] || "未設定");
 
       item.append(name, shortName, group, coach);
       list.appendChild(item);
