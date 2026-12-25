@@ -1535,6 +1535,7 @@ function openCoachAccountManagement() {
 
   document.getElementById("coachAccountManagementPage").style.display = "block";
   loadCoachTeamOptions();
+  loadCoachAccountList();
 }
  // 關閉教練帳號管理，返回管理後台
 function closeCoachAccountManagement() {
@@ -1655,6 +1656,104 @@ async function createCoachAccountFromPage() {
     }
 
     message.textContent = "等待伺服器回應逾時，請確認帳號是否建立成功";
+  }, 30000);
+
+  document.body.appendChild(form);
+  form.submit();
+}
+ // 載入教練帳號列表
+async function loadCoachAccountList() {
+  const status = document.getElementById("coachAccountListStatus");
+  const list = document.getElementById("coachAccountList");
+  const adminToken = sessionStorage.getItem("qp_admin_token");
+
+  if (!adminToken) {
+    status.textContent = "請先登入管理員帳號";
+    return;
+  }
+
+  status.textContent = "正在載入教練帳號……";
+  list.innerHTML = "";
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "adminLoginFrame";
+  form.style.display = "none";
+
+  const fields = {
+    action: "getCoachAccounts",
+    adminToken: adminToken
+  };
+
+  Object.keys(fields).forEach(key => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = fields[key];
+    form.appendChild(input);
+  });
+
+  const handleResult = function(event) {
+    clearTimeout(timeoutId);
+
+    window.removeEventListener(
+      "qp-get-coach-accounts-result",
+      handleResult
+    );
+
+    if (form.parentNode) {
+      document.body.removeChild(form);
+    }
+
+    const result = event.detail;
+
+    if (!result || !result.success) {
+      status.textContent =
+        result?.message || "讀取教練帳號失敗";
+      return;
+    }
+
+    const records = result.records || [];
+
+    if (records.length === 0) {
+      status.textContent = "目前尚無教練帳號";
+      return;
+    }
+
+    status.textContent = "共 " + records.length + " 筆教練帳號";
+
+    records.forEach(coach => {
+      const item = document.createElement("div");
+      item.style.padding = "12px";
+      item.style.borderBottom = "1px solid #ddd";
+
+      item.textContent =
+        coach.coachName + "｜帳號：" +
+        coach.account + "｜球隊：" +
+        coach.teamId + "｜狀態：" +
+        coach.status;
+
+      list.appendChild(item);
+    });
+  };
+
+  window.addEventListener(
+    "qp-get-coach-accounts-result",
+    handleResult
+  );
+
+  const timeoutId = setTimeout(() => {
+    window.removeEventListener(
+      "qp-get-coach-accounts-result",
+      handleResult
+    );
+
+    if (form.parentNode) {
+      document.body.removeChild(form);
+    }
+
+    status.textContent = "讀取逾時，請重新整理後再試";
   }, 30000);
 
   document.body.appendChild(form);
