@@ -1565,6 +1565,53 @@ async function loadCoachTeamOptions() {
     select.innerHTML = '<option value="">球隊資料載入失敗</option>';
   }
 }
+  // 建立教練帳號
+async function createCoachAccountFromPage() {
+  const message = document.getElementById("coachAccountFormMessage");
+  const adminToken = sessionStorage.getItem("qp_admin_token");
+
+  const coachName = document.getElementById("newCoachName").value.trim();
+  const account = document.getElementById("newCoachAccount").value.trim();
+  const password = document.getElementById("newCoachPassword").value;
+  const teamId = document.getElementById("newCoachTeam").value;
+
+  if (!adminToken) {
+    message.textContent = "請先登入管理員帳號";
+    return;
+  }
+
+  if (!coachName || !account || !password || !teamId) {
+    message.textContent = "請完整填寫所有欄位";
+    return;
+  }
+
+  message.textContent = "正在建立教練帳號……";
+
+  try {
+    const result = await apiRequest("createCoachAccount", {
+      adminToken: adminToken,
+      coachName: coachName,
+      account: account,
+      password: password,
+      teamId: teamId
+    });
+
+    message.textContent = result.message || (
+      result.success ? "建立成功" : "建立失敗"
+    );
+
+    if (result.success) {
+      document.getElementById("newCoachName").value = "";
+      document.getElementById("newCoachAccount").value = "";
+      document.getElementById("newCoachPassword").value = "";
+      document.getElementById("newCoachTeam").value = "";
+    }
+
+  } catch (error) {
+    console.error("建立教練帳號失敗：", error);
+    message.textContent = "建立失敗：" + error.message;
+  }
+}
   // 開啟比分管理
 async function openScoreManagement(isPublic = false) {
   window.qpPublicMode = isPublic;
