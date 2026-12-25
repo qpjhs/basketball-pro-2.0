@@ -462,6 +462,13 @@
   <strong>比分管理</strong>
   <small>輸入、修改及管理比賽比分</small>
 </div>
+    <div class="item"
+     onclick="openCoachAccountManagement()"
+     style="cursor:pointer;">
+  <div class="icon">👨‍🏫</div>
+  <strong>教練帳號管理</strong>
+  <small>新增、管理教練登入帳號</small>
+</div>
 </div>
 
 </div>
@@ -543,6 +550,67 @@
   <div id="scoreManagementList"></div>
 
 </section>     
+<!-- 教練帳號管理頁面 -->
+<section id="coachAccountManagementPage"
+         style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
+
+  <button id="closeCoachAccountManagementButton"
+          style="padding:10px 18px; cursor:pointer;">
+    ← 返回管理後台
+  </button>
+
+  <h2>👨‍🏫 教練帳號管理</h2>
+
+  <p>管理各球隊教練的登入帳號與使用狀態。</p>
+
+  <hr>
+
+  <h3>新增教練帳號</h3>
+
+  <div style="padding:20px; background:#f3f6fa; border-radius:10px;">
+
+    <label>教練姓名</label>
+    <input id="newCoachName"
+           type="text"
+           placeholder="請輸入教練姓名"
+           style="display:block; width:100%; padding:10px; margin:8px 0 15px;">
+
+    <label>登入帳號</label>
+    <input id="newCoachAccount"
+           type="text"
+           placeholder="請輸入登入帳號"
+           style="display:block; width:100%; padding:10px; margin:8px 0 15px;">
+
+    <label>登入密碼</label>
+    <input id="newCoachPassword"
+           type="password"
+           placeholder="請設定登入密碼"
+           style="display:block; width:100%; padding:10px; margin:8px 0 15px;">
+
+    <label>所屬球隊</label>
+    <select id="newCoachTeam"
+            style="display:block; width:100%; padding:10px; margin:8px 0 15px;">
+      <option value="">請選擇球隊</option>
+    </select>
+
+    <button id="createCoachAccountButton"
+            style="padding:12px 22px; cursor:pointer;">
+      ＋ 建立教練帳號
+    </button>
+
+    <p id="coachAccountFormMessage"></p>
+
+  </div>
+
+  <hr>
+
+  <h3>教練帳號列表</h3>
+
+  <p id="coachAccountListStatus">尚未載入教練帳號資料</p>
+
+  <div id="coachAccountList"></div>
+
+</section>
   <!-- 球隊管理頁面 -->
 <section id="teamManagementPage"
          style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
@@ -3292,6 +3360,9 @@ window.addEventListener("message", function(event) {
 event.data.type !== "QP_PLAYER_PHOTO_RESULT" &&
 event.data.type !== "QP_SCORE_SAVE_RESULT" &&
 event.data.type !== "QP_COACH_LOGIN_RESULT"
+    && event.data.type !== "QP_CREATE_COACH_ACCOUNT_RESULT"
+&& event.data.type !== "QP_MANAGE_COACH_ACCOUNT_RESULT"
+&& event.data.type !== "QP_GET_COACH_ACCOUNTS_RESULT"
   )
 ) {
   return;
