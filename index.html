@@ -3533,6 +3533,14 @@ if (event.data.type === "QP_CREATE_COACH_ACCOUNT_RESULT") {
   );
   return;
 }
+  if (event.data.type === "QP_GET_COACH_ACCOUNTS_RESULT") {
+  window.dispatchEvent(
+    new CustomEvent("qp-get-coach-accounts-result", {
+      detail: event.data.payload
+    })
+  );
+  return;
+}
   console.log("收到登入回傳訊息", event.origin, event.data);
   const result = event.data.payload;
   const message = document.getElementById("adminLoginMessage");
