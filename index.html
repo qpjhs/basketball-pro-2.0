@@ -593,7 +593,7 @@
       <option value="">請選擇球隊</option>
     </select>
 
-    <button id="createCoachAccountButton"
+    <button id="createCoachAccountButton" onclick="createCoachAccountFromPage()"
             style="padding:12px 22px; cursor:pointer;">
       ＋ 建立教練帳號
     </button>
@@ -1586,20 +1586,50 @@ async function createCoachAccountFromPage() {
     return;
   }
 
+  if (password.length < 8) {
+    message.textContent = "密碼至少需要 8 個字元";
+    return;
+  }
+
   message.textContent = "正在建立教練帳號……";
 
-  try {
-    const result = await apiRequest("createCoachAccount", {
-      adminToken: adminToken,
-      coachName: coachName,
-      account: account,
-      password: password,
-      teamId: teamId
-    });
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "adminLoginFrame";
+  form.style.display = "none";
 
-    message.textContent = result.message || (
-      result.success ? "建立成功" : "建立失敗"
+  const fields = {
+    action: "createCoachAccount",
+    adminToken: adminToken,
+    coachName: coachName,
+    account: account,
+    password: password,
+    teamId: teamId
+  };
+
+  Object.keys(fields).forEach(key => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = fields[key];
+    form.appendChild(input);
+  });
+
+  const handleResult = function(event) {
+    clearTimeout(timeoutId);
+
+    window.removeEventListener(
+      "qp-create-coach-account-result",
+      handleResult
     );
+
+    document.body.removeChild(form);
+
+    const result = event.detail;
+
+    message.textContent = result.message ||
+      (result.success ? "建立成功" : "建立失敗");
 
     if (result.success) {
       document.getElementById("newCoachName").value = "";
@@ -1607,11 +1637,28 @@ async function createCoachAccountFromPage() {
       document.getElementById("newCoachPassword").value = "";
       document.getElementById("newCoachTeam").value = "";
     }
+  };
 
-  } catch (error) {
-    console.error("建立教練帳號失敗：", error);
-    message.textContent = "建立失敗：" + error.message;
-  }
+  window.addEventListener(
+    "qp-create-coach-account-result",
+    handleResult
+  );
+
+  const timeoutId = setTimeout(() => {
+    window.removeEventListener(
+      "qp-create-coach-account-result",
+      handleResult
+    );
+
+    if (form.parentNode) {
+      document.body.removeChild(form);
+    }
+
+    message.textContent = "等待伺服器回應逾時，請確認帳號是否建立成功";
+  }, 30000);
+
+  document.body.appendChild(form);
+  form.submit();
 }
   // 開啟比分管理
 async function openScoreManagement(isPublic = false) {
