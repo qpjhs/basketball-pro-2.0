@@ -3763,6 +3763,10 @@ if (event.data.type === "QP_CREATE_COACH_ACCOUNT_RESULT") {
   );
   return;
 }
+ // 教練登入訊息交給下方的教練接收器處理
+if (event.data.type === "QP_COACH_LOGIN_RESULT") {
+  return;
+}
   console.log("收到登入回傳訊息", event.origin, event.data);
   const result = event.data.payload;
   const message = document.getElementById("adminLoginMessage");
