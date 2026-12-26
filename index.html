@@ -4291,7 +4291,43 @@ if (!frame) {
 }
 
 function editCoachTeam(team) {
-  alert("球隊修改功能下一步完成。");
+  const info = document.getElementById("coachTeamInfo");
+
+  info.innerHTML = `
+    <h3>修改我的球隊</h3>
+
+    <label>球隊名稱</label>
+    <input id="editCoachTeamName" value="${team["球隊名稱"] || ""}">
+
+    <label>球隊簡稱</label>
+    <input id="editCoachTeamShortName" value="${team["球隊簡稱"] || ""}">
+
+    <label>球隊 LOGO 網址</label>
+    <input id="editCoachTeamLogo" value="${team["球隊LOGO"] || ""}">
+
+    <label>組別</label>
+    <select id="editCoachTeamGroup">
+      ${["國男組","國女組","高男組","高女組","小男組","小女組","社男組","社女組"]
+        .map(g => `<option value="${g}" ${team["組別"] === g ? "selected" : ""}>${g}</option>`)
+        .join("")}
+    </select>
+
+    <label>教練</label>
+    <input id="editCoachTeamCoach" value="${team["教練"] || ""}">
+
+    <label>助理教練</label>
+    <input id="editCoachTeamAssistant" value="${team["助理教練"] || ""}">
+
+    <label>管理</label>
+    <input id="editCoachTeamManager" value="${team["管理"] || ""}">
+
+    <label>領隊</label>
+    <input id="editCoachTeamLeader" value="${team["領隊"] || ""}">
+
+    <br><br>
+    <button onclick="saveCoachTeamEdit()">儲存修改</button>
+    <button onclick="loadCoachTeam()">取消</button>
+  `;
 }
     </script>
       </body>
