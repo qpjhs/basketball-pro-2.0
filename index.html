@@ -3741,10 +3741,11 @@ if (coachForm) {
     coachForm.submit();
   });
 }
-      // 教練登入結果處理
+    // 教練登入結果處理
 window.addEventListener("message", function(event) {
+
   if (
-    event.origin !== "https://script.google.com" &&
+    event.origin !== "https://script.google.com&quot; &&
     !event.origin.endsWith(".googleusercontent.com")
   ) {
     return;
@@ -3761,28 +3762,47 @@ window.addEventListener("message", function(event) {
   const message = document.getElementById("coachLoginMessage");
 
   if (result.success) {
-    // 清除管理員登入狀態，避免權限混用
-sessionStorage.removeItem("qp_admin_token");
-sessionStorage.removeItem("qp_admin_name");
-sessionStorage.removeItem("qp_admin_permission");
+
+    // 清除管理員登入狀態
+    sessionStorage.removeItem("qp_admin_token");
+    sessionStorage.removeItem("qp_admin_name");
+    sessionStorage.removeItem("qp_admin_permission");
+
+    // 儲存教練登入資料
     sessionStorage.setItem("qp_coach_token", result.token);
     sessionStorage.setItem("qp_coach_name", result.coachName);
-    sessionStorage.setItem("qp_coach_team_id", result.teamId);
+    sessionStorage.setItem("qp_coach_team_id", result.teamId || "");
 
+    // 關閉登入視窗
     document.getElementById("coachLoginPanel").style.display = "none";
-document.getElementById("coachLoginStatus").textContent =
-  "教練：" + result.coachName;
 
-document.getElementById("coachLogoutButton").style.display =
-  "inline-block";
+    // 顯示教練登入狀態
+    document.getElementById("coachLoginStatus").textContent =
+      "教練：" + result.coachName;
+
+    document.getElementById("coachLogoutButton").style.display =
+      "inline-block";
+
+    // 顯示教練專區
+    document.getElementById("managementDashboardPage").style.display = "none";
+    document.getElementById("coachDashboardPage").style.display = "block";
+
+    // 更新歡迎文字
+    document.getElementById("coachWelcome").textContent =
+      "歡迎教練 " + result.coachName;
+
     message.textContent = "教練登入成功！";
     message.style.color = "green";
 
     alert("教練登入成功！");
+
   } else {
+
     message.textContent = result.message || "教練登入失敗";
     message.style.color = "red";
+
   }
+
 });
 // ===============================
 // 訪客球隊名單
