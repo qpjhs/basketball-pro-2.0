@@ -3680,7 +3680,7 @@ if (coachForm) {
     const adminForm = document.getElementById("adminLoginForm");
 
     coachForm.method = "POST";
-    coachForm.action = adminForm.action;
+    coachForm.action = adminForm.getAttribute("action");
     coachForm.target = "adminLoginFrame";
 
     coachForm.submit();
