@@ -4229,6 +4229,11 @@ async function loadCoachTeamEvents() {
 async function saveCoachTeam() {
   const token = sessionStorage.getItem("qp_coach_token");
 
+  if (!token) {
+    alert("登入已失效，請重新登入");
+    return;
+  }
+
   const params = {
     token: token,
     "所屬賽事編號": document.getElementById("coachTeamEventId").value,
@@ -4242,12 +4247,21 @@ async function saveCoachTeam() {
     "領隊": document.getElementById("coachTeamLeader").value.trim()
   };
 
-  if (!params["所屬賽事編號"] || !params["球隊名稱"] || !params["組別"]) {
+  if (!params["所屬賽事編號"] ||
+      !params["球隊名稱"] ||
+      !params["組別"]) {
     alert("請選擇賽事，並填寫球隊名稱及組別");
     return;
   }
 
   if (!confirm("確定建立這支球隊嗎？")) return;
+
+  const frame = document.getElementById("coachTeamFrame");
+
+  if (!frame) {
+    alert("系統尚未準備完成，請重新整理網頁");
+    return;
+  }
 
   const form = document.createElement("form");
   form.method = "POST";
@@ -4265,21 +4279,12 @@ async function saveCoachTeam() {
     form.appendChild(input);
   });
 
-  let frame = document.getElementById("coachTeamFrame");
-
-  if (!frame) {
-    frame = document.createElement("iframe");
-    frame.name = "coachTeamFrame";
-    frame.id = "coachTeamFrame";
-    frame.style.display = "none";
-    document.body.appendChild(frame);
-  }
-
   document.body.appendChild(form);
   form.submit();
   form.remove();
 
-  alert("已送出建立球隊請求，請稍候確認結果。");
+  document.getElementById("coachTeamStatus").textContent =
+    "正在建立球隊，請稍候...";
 }
 
 function editCoachTeam(team) {
