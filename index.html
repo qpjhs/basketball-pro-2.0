@@ -4337,6 +4337,59 @@ function editCoachTeam(team) {
     <button onclick="loadCoachTeam()">取消</button>
   `;
 }
+  // 儲存教練修改球隊資料
+async function saveCoachTeamEdit() {
+  const token = sessionStorage.getItem("qp_coach_token");
+
+  const params = {
+    token: token,
+    "球隊名稱": document.getElementById("editCoachTeamName").value.trim(),
+    "球隊簡稱": document.getElementById("editCoachTeamShortName").value.trim(),
+    "球隊LOGO": document.getElementById("editCoachTeamLogo").value.trim(),
+    "組別": document.getElementById("editCoachTeamGroup").value,
+    "教練": document.getElementById("editCoachTeamCoach").value.trim(),
+    "助理教練": document.getElementById("editCoachTeamAssistant").value.trim(),
+    "管理": document.getElementById("editCoachTeamManager").value.trim(),
+    "領隊": document.getElementById("editCoachTeamLeader").value.trim()
+  };
+
+  if (!params["球隊名稱"] || !params["組別"]) {
+    alert("請填寫球隊名稱及組別");
+    return;
+  }
+
+  if (!confirm("確定儲存球隊修改嗎？")) return;
+
+  let frame = document.getElementById("coachTeamFrame");
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = "coachTeamFrame";
+    frame.id = "coachTeamFrame";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "coachTeamFrame";
+
+  Object.entries({
+    action: "coachUpdateTeam",
+    ...params
+  }).forEach(([key, value]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+}
     </script>
       </body>
 </html>
