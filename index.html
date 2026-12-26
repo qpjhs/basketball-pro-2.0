@@ -4300,7 +4300,15 @@ async function loadCoachPlayers() {
       photoCell.style.border = "1px solid #ddd";
       photoCell.style.textAlign = "center";
 
-      const photoUrl = String(player["球員照片"] || "").trim();
+      const rawPhotoUrl = String(player["球員照片"] || "").trim();
+
+const driveFileId =
+  rawPhotoUrl.match(/[?&]id=([^&]+)/)?.[1] ||
+  rawPhotoUrl.match(/\/d\/([^/]+)/)?.[1];
+
+const photoUrl = driveFileId
+  ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w500`
+  : rawPhotoUrl;
 
       if (photoUrl) {
 
