@@ -514,6 +514,67 @@
   </button>
 
 </section>
+  <!-- 教練我的球隊頁面 -->
+<section id="coachTeamPage"
+         style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
+
+  <button onclick="closeCoachTeamPage()">← 返回教練專區</button>
+
+  <h2>🏀 我的球隊</h2>
+
+  <div id="coachTeamStatus">正在載入球隊資料...</div>
+
+  <div id="coachTeamCreateForm" style="display:none;">
+
+    <h3>建立我的球隊</h3>
+
+    <label>所屬賽事</label>
+    <select id="coachTeamEventId">
+      <option value="">請選擇賽事</option>
+    </select>
+
+    <label>球隊名稱</label>
+    <input id="coachTeamName" type="text">
+
+    <label>球隊簡稱</label>
+    <input id="coachTeamShortName" type="text">
+
+    <label>球隊 LOGO 網址</label>
+    <input id="coachTeamLogo" type="text">
+
+    <label>組別</label>
+    <select id="coachTeamGroup">
+      <option value="">請選擇組別</option>
+      <option value="國男組">國男組</option>
+      <option value="國女組">國女組</option>
+      <option value="高男組">高男組</option>
+      <option value="高女組">高女組</option>
+      <option value="小男組">小男組</option>
+      <option value="小女組">小女組</option>
+      <option value="社男組">社男組</option>
+      <option value="社女組">社女組</option>
+    </select>
+
+    <label>教練</label>
+    <input id="coachTeamCoach" type="text">
+
+    <label>助理教練</label>
+    <input id="coachTeamAssistant" type="text">
+
+    <label>管理</label>
+    <input id="coachTeamManager" type="text">
+
+    <label>領隊</label>
+    <input id="coachTeamLeader" type="text">
+
+    <br><br>
+    <button onclick="saveCoachTeam()">建立球隊</button>
+
+  </div>
+
+  <div id="coachTeamInfo" style="display:none;"></div>
+
+</section>
   <!-- 比分管理頁面 -->
 <section id="scoreManagementPage"
          style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
