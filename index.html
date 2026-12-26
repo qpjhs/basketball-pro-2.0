@@ -3865,6 +3865,37 @@ window.addEventListener("message", function(event) {
   }
 
 });
+  // 教練建立球隊結果處理
+window.addEventListener("message", async function(event) {
+
+  if (
+    event.origin !== "https://script.google.com&quot; &&
+    !event.origin.endsWith(".googleusercontent.com")
+  ) {
+    return;
+  }
+
+  if (
+    !event.data ||
+    event.data.type !== "QP_COACH_CREATE_TEAM_RESULT"
+  ) {
+    return;
+  }
+
+  const result = event.data.payload;
+
+  if (result.success) {
+    sessionStorage.setItem("qp_coach_team_id", result.teamId || "");
+
+    alert("球隊建立成功！");
+
+    await loadCoachTeam();
+
+  } else {
+    alert("球隊建立失敗：" + (result.message || "未知錯誤"));
+  }
+
+});    
 // ===============================
 // 訪客球隊名單
 // ===============================
