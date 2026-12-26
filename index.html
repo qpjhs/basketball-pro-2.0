@@ -4256,12 +4256,15 @@ async function saveCoachTeam() {
 
   if (!confirm("確定建立這支球隊嗎？")) return;
 
-  const frame = document.getElementById("coachTeamFrame");
+  let frame = document.getElementById("coachTeamFrame");
 
-  if (!frame) {
-    alert("系統尚未準備完成，請重新整理網頁");
-    return;
-  }
+if (!frame) {
+  frame = document.createElement("iframe");
+  frame.id = "coachTeamFrame";
+  frame.name = "coachTeamFrame";
+  frame.style.display = "none";
+  document.body.appendChild(frame);
+}
 
   const form = document.createElement("form");
   form.method = "POST";
