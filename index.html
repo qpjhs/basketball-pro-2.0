@@ -3727,6 +3727,10 @@ window.addEventListener("message", function(event) {
   const message = document.getElementById("coachLoginMessage");
 
   if (result.success) {
+    // 清除管理員登入狀態，避免權限混用
+sessionStorage.removeItem("qp_admin_token");
+sessionStorage.removeItem("qp_admin_name");
+sessionStorage.removeItem("qp_admin_permission");
     sessionStorage.setItem("qp_coach_token", result.token);
     sessionStorage.setItem("qp_coach_name", result.coachName);
     sessionStorage.setItem("qp_coach_team_id", result.teamId);
