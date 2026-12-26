@@ -3332,6 +3332,18 @@ function adminLogout() {
 
   alert("已成功登出管理員帳號");
 }
+  // 教練登出
+function coachLogout() {
+  sessionStorage.removeItem("qp_coach_token");
+  sessionStorage.removeItem("qp_coach_name");
+  sessionStorage.removeItem("qp_coach_team_id");
+
+  document.getElementById("coachLoginStatus").textContent = "";
+  document.getElementById("coachLogoutButton").style.display = "none";
+
+  alert("已成功登出教練帳號！");
+  location.reload();
+}
 // 載入球隊下拉選單
 async function loadPlayerTeamOptions() {
   try {
@@ -3720,7 +3732,11 @@ window.addEventListener("message", function(event) {
     sessionStorage.setItem("qp_coach_team_id", result.teamId);
 
     document.getElementById("coachLoginPanel").style.display = "none";
+document.getElementById("coachLoginStatus").textContent =
+  "教練：" + result.coachName;
 
+document.getElementById("coachLogoutButton").style.display =
+  "inline-block";
     message.textContent = "教練登入成功！";
     message.style.color = "green";
 
