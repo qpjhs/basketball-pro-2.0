@@ -4085,6 +4085,175 @@ function closePublicTeamList() {
   document.querySelector(".section-title").style.display = "block";
   document.querySelector(".grid").style.display = "grid";
 }
+      // ===============================
+// 教練專用：我的球隊
+// ===============================
+
+async function openCoachTeamPage() {
+  if (!sessionStorage.getItem("qp_coach_token")) {
+    alert("請先登入教練帳號");
+    return;
+  }
+
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
+  document.getElementById("coachDashboardPage").style.display = "none";
+  document.getElementById("coachTeamPage").style.display = "block";
+
+  await loadCoachTeam();
+}
+
+function closeCoachTeamPage() {
+  document.getElementById("coachTeamPage").style.display = "none";
+  document.getElementById("coachDashboardPage").style.display = "block";
+}
+
+async function loadCoachTeam() {
+  const token = sessionStorage.getItem("qp_coach_token");
+  const status = document.getElementById("coachTeamStatus");
+  const createForm = document.getElementById("coachTeamCreateForm");
+  const info = document.getElementById("coachTeamInfo");
+
+  status.textContent = "正在載入球隊資料...";
+  createForm.style.display = "none";
+  info.style.display = "none";
+  info.innerHTML = "";
+
+  try {
+    const result = await apiRequest("teams");
+
+    if (!result.success) {
+      throw new Error(result.message || "讀取球隊失敗");
+    }
+
+    const myTeamId = sessionStorage.getItem("qp_coach_team_id");
+
+    if (!myTeamId) {
+      status.textContent = "你目前還沒有建立球隊。";
+      createForm.style.display = "block";
+      await loadCoachTeamEvents();
+      return;
+    }
+
+    const team = (result.records || []).find(item =>
+      String(item["球隊編號"]) === String(myTeamId)
+    );
+
+    if (!team) {
+      status.textContent = "找不到你的球隊資料，請聯絡管理員。";
+      return;
+    }
+
+    status.textContent = "我的球隊資料";
+
+    info.style.display = "block";
+
+    const fields = [
+      ["球隊名稱", "球隊名稱"],
+      ["球隊簡稱", "球隊簡稱"],
+      ["球隊LOGO", "球隊 LOGO"],
+      ["組別", "組別"],
+      ["教練", "教練"],
+      ["助理教練", "助理教練"],
+      ["管理", "管理"],
+      ["領隊", "領隊"]
+    ];
+
+    fields.forEach(([key, label]) => {
+      const p = document.createElement("p");
+      p.textContent = label + "：" + (team[key] || "未設定");
+      info.appendChild(p);
+    });
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "修改我的球隊";
+    editButton.onclick = () => editCoachTeam(team);
+    info.appendChild(editButton);
+
+  } catch (error) {
+    status.textContent = "載入失敗：" + error.message;
+  }
+}
+
+async function loadCoachTeamEvents() {
+  const select = document.getElementById("coachTeamEventId");
+  select.innerHTML = '<option value="">請選擇賽事</option>';
+
+  const result = await apiRequest("events");
+
+  if (!result.success) {
+    throw new Error(result.message || "賽事清單讀取失敗");
+  }
+
+  (result.records || []).forEach(event => {
+    const option = document.createElement("option");
+    option.value = event["賽事編號"];
+    option.textContent = event["賽事名稱"];
+    select.appendChild(option);
+  });
+}
+
+async function saveCoachTeam() {
+  const token = sessionStorage.getItem("qp_coach_token");
+
+  const params = {
+    token: token,
+    "所屬賽事編號": document.getElementById("coachTeamEventId").value,
+    "球隊名稱": document.getElementById("coachTeamName").value.trim(),
+    "球隊簡稱": document.getElementById("coachTeamShortName").value.trim(),
+    "球隊LOGO": document.getElementById("coachTeamLogo").value.trim(),
+    "組別": document.getElementById("coachTeamGroup").value,
+    "教練": document.getElementById("coachTeamCoach").value.trim(),
+    "助理教練": document.getElementById("coachTeamAssistant").value.trim(),
+    "管理": document.getElementById("coachTeamManager").value.trim(),
+    "領隊": document.getElementById("coachTeamLeader").value.trim()
+  };
+
+  if (!params["所屬賽事編號"] || !params["球隊名稱"] || !params["組別"]) {
+    alert("請選擇賽事，並填寫球隊名稱及組別");
+    return;
+  }
+
+  if (!confirm("確定建立這支球隊嗎？")) return;
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "coachTeamFrame";
+
+  Object.entries({
+    action: "coachCreateTeam",
+    ...params
+  }).forEach(([key, value]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  });
+
+  let frame = document.getElementById("coachTeamFrame");
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.name = "coachTeamFrame";
+    frame.id = "coachTeamFrame";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  alert("已送出建立球隊請求，請稍候確認結果。");
+}
+
+function editCoachTeam(team) {
+  alert("球隊修改功能下一步完成。");
+}
     </script>
       </body>
 </html>
