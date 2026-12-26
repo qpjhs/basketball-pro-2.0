@@ -3793,11 +3793,9 @@ if (coachForm) {
   coachForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const adminForm = document.getElementById("adminLoginForm");
-
     coachForm.method = "POST";
-    coachForm.action = adminForm.getAttribute("action");
-    coachForm.target = "adminLoginFrame";
+coachForm.action = API_URL;
+coachForm.target = "adminLoginFrame";
 
     coachForm.submit();
   });
