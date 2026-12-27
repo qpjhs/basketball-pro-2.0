@@ -539,8 +539,17 @@
     <label>球隊簡稱</label>
     <input id="coachTeamShortName" type="text">
 
-    <label>球隊 LOGO 網址</label>
-    <input id="coachTeamLogo" type="text">
+    <label>球隊 LOGO（上傳圖片）</label>
+<input
+  id="coachTeamLogoFile"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+>
+<img
+  id="coachTeamLogoPreview"
+  style="display:none;margin-top:10px;width:100px;height:100px;object-fit:contain;border-radius:8px;"
+>
+<input id="coachTeamLogo" type="hidden">
 
     <label>組別</label>
     <select id="coachTeamGroup">
