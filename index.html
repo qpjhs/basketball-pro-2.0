@@ -3235,8 +3235,37 @@ async function saveNewEvent() {
     alert("新增失敗：" + error.message);
   }
 }
-// 儲存新增球隊
-async function saveNewTeam() {
+
+  // 儲存新增球隊
+// 管理員新增球隊：預覽 LOGO
+function previewAdminTeamLogo() {
+  const input = document.getElementById("teamLogoFile");
+  const preview = document.getElementById("teamLogoPreview");
+  const file = input.files[0];
+
+  if (!file) {
+    preview.style.display = "none";
+    return;
+  }
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("LOGO 只允許 JPG、PNG、WEBP 格式");
+    input.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("LOGO 圖片不可超過 2MB");
+    input.value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+  async function saveNewTeam() {
 
   const teamName = document.getElementById("teamName").value.trim();
 
