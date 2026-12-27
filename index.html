@@ -4759,6 +4759,7 @@ async function deleteCoachPlayer(player) {
   }
 }
 // 儲存球員修改
+// 儲存球員修改（支援更換照片）
 async function saveCoachPlayerEdit(player) {
   const token = sessionStorage.getItem("qp_coach_token");
   const playerId = player["球員編號"];
@@ -4783,7 +4784,46 @@ async function saveCoachPlayerEdit(player) {
     return;
   }
 
+  const photoInput = document.getElementById("editCoachPlayerPhoto");
+  const photoFile = photoInput ? photoInput.files[0] : null;
+
+  const saveButton = document.querySelector(
+    '#editCoachPlayerForm button'
+  );
+
   try {
+    if (saveButton) {
+      saveButton.disabled = true;
+      saveButton.textContent = "儲存中...";
+    }
+
+    // 有選擇新照片，先上傳照片
+    if (photoFile) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
+        throw new Error("照片只允許 JPG、PNG、WEBP 格式");
+      }
+
+      if (photoFile.size > 2 * 1024 * 1024) {
+        throw new Error("照片不可超過 2MB");
+      }
+
+      if (saveButton) saveButton.textContent = "照片上傳中...";
+
+      const uploadResult = await uploadCoachPlayerPhotoForCoach(
+        photoFile,
+        token
+      );
+
+      params["球員照片"] = uploadResult.photoUrl;
+    }
+
+    // 沒有選新照片，就保留原本照片
+    else {
+      params["球員照片"] = player["球員照片"] || "";
+    }
+
+    if (saveButton) saveButton.textContent = "儲存資料中...";
+
     const result = await apiRequest("coachPlayerSave", params);
 
     if (!result.success) {
@@ -4795,6 +4835,12 @@ async function saveCoachPlayerEdit(player) {
 
   } catch (error) {
     alert("修改失敗：" + error.message);
+
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "儲存修改";
+    }
   }
 }
       async function loadCoachTeam() {
