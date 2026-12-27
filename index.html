@@ -3952,15 +3952,25 @@ window.addEventListener("message", async function(event) {
   const type = event.data.type;
 
   if (
-    type !== "QP_COACH_CREATE_TEAM_RESULT" &&
-    type !== "QP_COACH_UPDATE_TEAM_RESULT"
-  ) {
-    return;
-  }
+  type !== "QP_COACH_CREATE_TEAM_RESULT" &&
+  type !== "QP_COACH_UPDATE_TEAM_RESULT" &&
+  type !== "QP_COACH_DELETE_TEAM_RESULT"
+) {
+  return;
+}
 
   const result = event.data.payload;
 
   if (result.success) {
+
+  if (type === "QP_COACH_DELETE_TEAM_RESULT") {
+
+    sessionStorage.removeItem("qp_coach_team_id");
+
+    alert("球隊刪除成功！");
+
+  } else {
+
     if (result.teamId) {
       sessionStorage.setItem("qp_coach_team_id", result.teamId);
     }
@@ -3971,7 +3981,11 @@ window.addEventListener("message", async function(event) {
         : "球隊修改成功！"
     );
 
-    await loadCoachTeam();
+  }
+
+  await loadCoachTeam();
+
+}
 
   } else {
     alert("操作失敗：" + (result.message || "未知錯誤"));
@@ -4654,15 +4668,82 @@ async function saveCoachPlayerEdit(player) {
     });
 
     const editButton = document.createElement("button");
-    editButton.textContent = "修改我的球隊";
-    editButton.onclick = () => editCoachTeam(team);
-    info.appendChild(editButton);
+editButton.textContent = "修改我的球隊";
+editButton.onclick = () => editCoachTeam(team);
+info.appendChild(editButton);
+
+// 刪除我的球隊按鈕
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "刪除我的球隊";
+deleteButton.style.marginLeft = "10px";
+deleteButton.style.background = "#dc3545";
+deleteButton.style.color = "white";
+deleteButton.style.border = "none";
+deleteButton.style.padding = "10px 18px";
+deleteButton.style.borderRadius = "6px";
+deleteButton.style.cursor = "pointer";
+deleteButton.onclick = () => deleteCoachTeam(team);
+
+info.appendChild(deleteButton);
 
   } catch (error) {
     status.textContent = "載入失敗：" + error.message;
   }
 }
+// ==========================================
+// 教練刪除自己的球隊
+// ==========================================
+async function deleteCoachTeam(team) {
+  const token = sessionStorage.getItem("qp_coach_token");
+  const teamName = team["球隊名稱"] || "我的球隊";
 
+  if (!token) {
+    alert("登入狀態已失效，請重新登入");
+    return;
+  }
+
+  if (!confirm(
+    "確定要刪除球隊「" + teamName + "」嗎？\n\n" +
+    "如果球隊仍有球員，系統將禁止刪除。"
+  )) {
+    return;
+  }
+
+  let frame = document.getElementById("coachTeamFrame");
+
+  if (!frame) {
+    frame = document.createElement("iframe");
+    frame.id = "coachTeamFrame";
+    frame.name = "coachTeamFrame";
+    frame.style.display = "none";
+    document.body.appendChild(frame);
+  }
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "coachTeamFrame";
+
+  const params = {
+    action: "coachDeleteTeam",
+    token: token
+  };
+
+  Object.entries(params).forEach(([key, value]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  });
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+
+  document.getElementById("coachTeamStatus").textContent =
+    "正在刪除球隊，請稍候...";
+}
 async function loadCoachTeamEvents() {
   const select = document.getElementById("coachTeamEventId");
   select.innerHTML = '<option value="">請選擇賽事</option>';
