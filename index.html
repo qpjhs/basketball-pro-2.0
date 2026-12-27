@@ -4351,78 +4351,145 @@ async function openPublicTeamList() {
 
             const card = document.createElement("div");
 
-            card.style.cssText = `
-              display:flex;
-              align-items:center;
-              gap:13px;
-              padding:11px;
-              margin-bottom:10px;
-              background:#f5f7fa;
-              border-radius:10px;
-            `;
+card.style.cssText = `
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:16px;
+  margin-bottom:12px;
+  background:linear-gradient(135deg,#ffffff,#f1f5f9);
+  border:1px solid #e2e8f0;
+  border-radius:13px;
+  box-shadow:0 3px 10px rgba(15,23,42,0.05);
+  box-sizing:border-box;
+`;
 
-            const photoUrl = player["球員照片"] || "";
+const photoUrl = player["球員照片"] || "";
 
-            if (photoUrl) {
-              const photo = document.createElement("img");
+// 球員照片
+const photoBox = document.createElement("div");
 
-              let fileId = "";
-              const idMatch = photoUrl.match(/[?&]id=([^&]+)/);
-              const pathMatch = photoUrl.match(/\/d\/([^/]+)/);
+photoBox.style.cssText = `
+  width:90px;
+  height:105px;
+  min-width:90px;
+  border-radius:10px;
+  overflow:hidden;
+  background:#e2e8f0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+`;
 
-              if (idMatch) fileId = idMatch[1];
-              else if (pathMatch) fileId = pathMatch[1];
+if (photoUrl) {
+  const photo = document.createElement("img");
 
-              photo.src = fileId
-                ? "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w400"
-                : photoUrl;
+  let fileId = "";
+  const idMatch = photoUrl.match(/[?&]id=([^&]+)/);
+  const pathMatch = photoUrl.match(/\/d\/([^/]+)/);
 
-              photo.alt = player["球員姓名"] || "球員照片";
+  if (idMatch) fileId = idMatch[1];
+  else if (pathMatch) fileId = pathMatch[1];
 
-              photo.style.cssText = `
-                width:68px;
-                height:68px;
-                min-width:68px;
-                object-fit:cover;
-                border-radius:9px;
-              `;
+  photo.src = fileId
+    ? "https://drive.google.com/thumbnail?id=&quot; + fileId + "&sz=w400"
+    : photoUrl;
 
-              card.appendChild(photo);
-            }
+  photo.alt = player["球員姓名"] || "球員照片";
 
-            const info = document.createElement("div");
-            info.style.minWidth = "0";
+  photo.style.cssText = `
+    width:100%;
+    height:100%;
+    object-fit:cover;
+  `;
 
-            const playerName = document.createElement("strong");
+  photoBox.appendChild(photo);
+} else {
+  photoBox.textContent = "🏀";
+  photoBox.style.fontSize = "35px";
+}
 
-            playerName.textContent =
-              player["球員姓名"] || "未命名球員";
+// 球員資訊
+const info = document.createElement("div");
+info.style.cssText = `
+  flex:1;
+  min-width:0;
+`;
 
-            playerName.style.cssText = `
-              display:block;
-              color:#17243a;
-              font-size:16px;
-              margin-bottom:6px;
-            `;
+const topRow = document.createElement("div");
 
-            const details = document.createElement("div");
+topRow.style.cssText = `
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:12px;
+`;
 
-            details.textContent =
-              "背號：" + (player["背號"] || "未設定") +
-              "　年級：" + (player["年級"] || "未設定") +
-              "　身高：" + (player["身高"] || "未設定") +
-              "　位置：" + (player["位置"] || "未設定");
+// 背號標籤
+const jersey = document.createElement("span");
 
-            details.style.cssText = `
-              color:#64748b;
-              font-size:12px;
-              line-height:1.7;
-              overflow-wrap:anywhere;
-            `;
+jersey.textContent = "#" + (player["背號"] || "--");
 
-            info.append(playerName, details);
-            card.appendChild(info);
-            playerArea.appendChild(card);
+jersey.style.cssText = `
+  background:#172b49;
+  color:white;
+  padding:5px 11px;
+  border-radius:7px;
+  font-size:15px;
+  font-weight:bold;
+`;
+
+// 球員姓名
+const playerName = document.createElement("strong");
+
+playerName.textContent =
+  player["球員姓名"] || "未命名球員";
+
+playerName.style.cssText = `
+  color:#17243a;
+  font-size:19px;
+  font-weight:800;
+`;
+
+topRow.append(jersey, playerName);
+
+// 球員資料
+const details = document.createElement("div");
+
+details.style.cssText = `
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+`;
+
+[
+  ["年級", player["年級"]],
+  ["身高", player["身高"] ? player["身高"] + " cm" : ""],
+  ["位置", player["位置"]]
+].forEach(([label, value]) => {
+  const tag = document.createElement("span");
+
+  tag.textContent = label + "：" + (value || "未設定");
+
+  tag.style.cssText = `
+    display:inline-block;
+    padding:6px 9px;
+    background:#e9eef5;
+    color:#475569;
+    border-radius:6px;
+    font-size:12px;
+    line-height:1.4;
+  `;
+
+  details.appendChild(tag);
+});
+
+info.append(topRow, details);
+
+card.append(photoBox, info);
+
+playerArea.appendChild(card);
           });
 
           playerArea.dataset.loaded = "true";
