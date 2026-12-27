@@ -4007,6 +4007,9 @@ window.addEventListener("message", async function(event) {
 // ===============================
 // 訪客球隊名單
 // ===============================
+// ===============================
+// 訪客球隊名單｜新版卡片式介面
+// ===============================
 async function openPublicTeamList() {
   document.querySelector(".hero").style.display = "none";
   document.querySelector(".section-title").style.display = "none";
@@ -4023,17 +4026,73 @@ async function openPublicTeamList() {
   if (!page) {
     page = document.createElement("section");
     page.id = "publicTeamListPage";
-    page.style.cssText =
-      "max-width:1100px;margin:30px auto;padding:25px 18px;";
 
     page.innerHTML = `
-      <button onclick="closePublicTeamList()"
-        style="padding:10px 18px;cursor:pointer;">
-        ← 返回首頁
-      </button>
-      <h2>🏀 球隊名單</h2>
-      <p id="publicTeamListStatus">正在載入球隊資料...</p>
-      <div id="publicTeamList"></div>
+      <div style="
+        background:#101c32;
+        color:white;
+        padding:30px 25px;
+        border-radius:16px;
+        margin-bottom:28px;
+      ">
+        <div style="
+          font-size:13px;
+          letter-spacing:3px;
+          color:#9fb3d1;
+          font-weight:bold;
+        ">QP BASKETBALL PRO 2.0</div>
+
+        <h1 style="margin:12px 0 6px;font-size:30px;">
+          🏀 球隊名單
+        </h1>
+
+        <p style="margin:0;color:#c4d0e0;">
+          TEAM DIRECTORY｜球隊與球員介紹
+        </p>
+      </div>
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:12px;
+        margin-bottom:20px;
+      ">
+        <div>
+          <div style="font-size:21px;font-weight:bold;color:#17243a;">
+            參賽球隊
+          </div>
+          <p id="publicTeamListStatus"
+            style="color:#64748b;margin:5px 0 0;">
+            正在載入球隊資料...
+          </p>
+        </div>
+
+        <button onclick="closePublicTeamList()" style="
+          padding:11px 20px;
+          background:#e8edf5;
+          color:#26364e;
+          border:0;
+          border-radius:9px;
+          cursor:pointer;
+          font-weight:bold;
+        ">← 返回首頁</button>
+      </div>
+
+      <div id="publicTeamList" style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
+        gap:20px;
+      "></div>
+    `;
+
+    page.style.cssText = `
+      width:calc(100% - 32px);
+      max-width:1150px;
+      margin:30px auto;
+      padding:0 0 40px;
+      box-sizing:border-box;
     `;
 
     document.body.appendChild(page);
@@ -4063,51 +4122,190 @@ async function openPublicTeamList() {
       "目前共有 " + result.records.length + " 支球隊";
 
     result.records.forEach(team => {
+
+      // 球隊卡片
       const item = document.createElement("div");
 
-      item.style.cssText =
-        "padding:18px;margin:12px 0;background:#f3f6fa;border-radius:10px;";
+      item.style.cssText = `
+        background:#ffffff;
+        border:1px solid #e2e8f0;
+        border-radius:15px;
+        padding:22px;
+        box-shadow:0 5px 18px rgba(15,23,42,0.06);
+        box-sizing:border-box;
+      `;
+
+      // 球隊 LOGO 與基本資料
+      const header = document.createElement("div");
+
+      header.style.cssText = `
+        display:flex;
+        align-items:center;
+        gap:16px;
+        margin-bottom:18px;
+      `;
+
+      const logoBox = document.createElement("div");
+
+      logoBox.style.cssText = `
+        width:76px;
+        height:76px;
+        min-width:76px;
+        background:#eef2f7;
+        border-radius:13px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        overflow:hidden;
+      `;
+
+      const logoUrl = team["球隊LOGO"] || "";
+
+      if (logoUrl) {
+        const logo = document.createElement("img");
+
+        let fileId = "";
+        const idMatch = logoUrl.match(/[?&]id=([^&]+)/);
+        const pathMatch = logoUrl.match(/\/d\/([^/]+)/);
+
+        if (idMatch) fileId = idMatch[1];
+        else if (pathMatch) fileId = pathMatch[1];
+
+        logo.src = fileId
+          ? "https://drive.google.com/thumbnail?id=&quot; + fileId + "&sz=w500"
+          : logoUrl;
+
+        logo.alt = team["球隊名稱"] || "球隊 LOGO";
+
+        logo.style.cssText = `
+          width:100%;
+          height:100%;
+          object-fit:contain;
+          padding:5px;
+          box-sizing:border-box;
+        `;
+
+        logo.onerror = function() {
+          this.style.display = "none";
+          logoBox.textContent = "🏀";
+          logoBox.style.fontSize = "34px";
+        };
+
+        logoBox.appendChild(logo);
+
+      } else {
+        logoBox.textContent = "🏀";
+        logoBox.style.fontSize = "34px";
+      }
+
+      const teamInfo = document.createElement("div");
+      teamInfo.style.cssText = "min-width:0;";
 
       const name = document.createElement("h3");
       name.textContent = team["球隊名稱"] || "未命名球隊";
+      name.style.cssText = `
+        margin:0 0 7px;
+        color:#17243a;
+        font-size:19px;
+        line-height:1.4;
+      `;
 
-      const shortName = document.createElement("p");
-      shortName.textContent =
-        "簡稱：" + (team["球隊簡稱"] || "未設定");
+      const group = document.createElement("span");
+      group.textContent = team["組別"] || "未設定組別";
+      group.style.cssText = `
+        display:inline-block;
+        padding:5px 11px;
+        background:#eaf1fb;
+        color:#24558c;
+        border-radius:20px;
+        font-size:12px;
+        font-weight:bold;
+      `;
 
-      const group = document.createElement("p");
-      group.textContent =
-        "組別：" + (team["組別"] || "未設定");
+      teamInfo.append(name, group);
+      header.append(logoBox, teamInfo);
 
-      const coach = document.createElement("p");
-      coach.textContent =
-        "教練：" + (team["教練"] || "未設定");
+      // 球隊工作人員資訊
+      const staff = document.createElement("div");
 
-      const assistantCoach = document.createElement("p");
-      assistantCoach.textContent =
-        "助理教練：" + (team["助理教練"] || "未設定");
+      staff.style.cssText = `
+        border-top:1px solid #edf0f4;
+        padding-top:13px;
+        margin-bottom:17px;
+      `;
 
-      const manager = document.createElement("p");
-      manager.textContent =
-        "管理：" + (team["管理"] || "未設定");
+      const staffFields = [
+        ["球隊簡稱", "簡稱"],
+        ["教練", "教練"],
+        ["助理教練", "助理教練"],
+        ["管理", "管理"],
+        ["領隊", "領隊"]
+      ];
 
-      const leader = document.createElement("p");
-      leader.textContent =
-        "領隊：" + (team["領隊"] || "未設定");
+      staffFields.forEach(([field, label]) => {
+        const row = document.createElement("div");
 
+        row.style.cssText = `
+          display:flex;
+          gap:8px;
+          padding:5px 0;
+          font-size:14px;
+          color:#475569;
+        `;
+
+        const labelText = document.createElement("span");
+        labelText.textContent = label + "：";
+        labelText.style.cssText = `
+          width:75px;
+          min-width:75px;
+          color:#94a3b8;
+        `;
+
+        const value = document.createElement("strong");
+        value.textContent = team[field] || "未設定";
+        value.style.color = "#334155";
+
+        row.append(labelText, value);
+        staff.appendChild(row);
+      });
+
+      // 展開球員按鈕
       const button = document.createElement("button");
-      button.textContent = "查看這支球隊的球員";
-      button.style.cssText =
-        "padding:10px 16px;margin-top:8px;cursor:pointer;";
 
+      button.textContent = "查看球員名單　＋";
+
+      button.style.cssText = `
+        width:100%;
+        padding:12px;
+        background:#172b49;
+        color:white;
+        border:0;
+        border-radius:9px;
+        font-size:14px;
+        font-weight:bold;
+        cursor:pointer;
+      `;
+
+      // 球員名單區
       const playerArea = document.createElement("div");
-      playerArea.style.cssText =
-        "margin-top:15px;padding-top:12px;border-top:1px solid #ddd;";
+
+      playerArea.style.cssText = `
+        display:none;
+        margin-top:18px;
+        padding-top:16px;
+        border-top:1px solid #e2e8f0;
+      `;
 
       button.onclick = async function() {
+
         if (playerArea.dataset.loaded === "true") {
-          playerArea.style.display =
-            playerArea.style.display === "none" ? "block" : "none";
+          const isHidden = playerArea.style.display === "none";
+
+          playerArea.style.display = isHidden ? "block" : "none";
+          button.textContent = isHidden
+            ? "收起球員名單　－"
+            : "查看球員名單　＋";
+
           return;
         }
 
@@ -4118,7 +4316,9 @@ async function openPublicTeamList() {
           const playerResult = await apiRequest("players");
 
           if (!playerResult.success) {
-            throw new Error(playerResult.message || "球員資料讀取失敗");
+            throw new Error(
+              playerResult.message || "球員資料讀取失敗"
+            );
           }
 
           const players = (playerResult.records || []).filter(player =>
@@ -4129,20 +4329,37 @@ async function openPublicTeamList() {
           playerArea.innerHTML = "";
 
           const title = document.createElement("h4");
-          title.textContent = "🏀 " +
-            (team["球隊名稱"] || "球隊") + " 球員名單";
+
+          title.textContent =
+            "🏀 球員名單（" + players.length + " 人）";
+
+          title.style.cssText = `
+            margin:0 0 12px;
+            color:#17243a;
+          `;
+
           playerArea.appendChild(title);
 
           if (players.length === 0) {
             const empty = document.createElement("p");
             empty.textContent = "目前沒有球員資料";
+            empty.style.color = "#64748b";
             playerArea.appendChild(empty);
           }
 
           players.forEach(player => {
+
             const card = document.createElement("div");
-            card.style.cssText =
-              "display:flex;gap:14px;align-items:center;padding:12px;margin:10px 0;background:white;border-radius:8px;";
+
+            card.style.cssText = `
+              display:flex;
+              align-items:center;
+              gap:13px;
+              padding:11px;
+              margin-bottom:10px;
+              background:#f5f7fa;
+              border-radius:10px;
+            `;
 
             const photoUrl = player["球員照片"] || "";
 
@@ -4156,28 +4373,52 @@ async function openPublicTeamList() {
               if (idMatch) fileId = idMatch[1];
               else if (pathMatch) fileId = pathMatch[1];
 
-              photo.src = fileId ? "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w400" : photoUrl;
+              photo.src = fileId
+                ? "https://drive.google.com/thumbnail?id=&quot; + fileId + "&sz=w400"
+                : photoUrl;
 
               photo.alt = player["球員姓名"] || "球員照片";
-              photo.style.cssText =
-                "width:85px;height:85px;object-fit:cover;border-radius:8px;";
+
+              photo.style.cssText = `
+                width:68px;
+                height:68px;
+                min-width:68px;
+                object-fit:cover;
+                border-radius:9px;
+              `;
 
               card.appendChild(photo);
             }
 
             const info = document.createElement("div");
+            info.style.minWidth = "0";
 
             const playerName = document.createElement("strong");
+
             playerName.textContent =
               player["球員姓名"] || "未命名球員";
 
-            const details = document.createElement("p");
-            details.style.margin = "6px 0 0";
+            playerName.style.cssText = `
+              display:block;
+              color:#17243a;
+              font-size:16px;
+              margin-bottom:6px;
+            `;
+
+            const details = document.createElement("div");
+
             details.textContent =
               "背號：" + (player["背號"] || "未設定") +
-              "｜年級：" + (player["年級"] || "未設定") +
-              "｜身高：" + (player["身高"] || "未設定") +
-              "｜位置：" + (player["位置"] || "未設定");
+              "　年級：" + (player["年級"] || "未設定") +
+              "　身高：" + (player["身高"] || "未設定") +
+              "　位置：" + (player["位置"] || "未設定");
+
+            details.style.cssText = `
+              color:#64748b;
+              font-size:12px;
+              line-height:1.7;
+              overflow-wrap:anywhere;
+            `;
 
             info.append(playerName, details);
             card.appendChild(info);
@@ -4185,35 +4426,27 @@ async function openPublicTeamList() {
           });
 
           playerArea.dataset.loaded = "true";
-          button.textContent = "收起球員名單";
           playerArea.style.display = "block";
+          button.textContent = "收起球員名單　－";
 
         } catch (error) {
           playerArea.textContent =
             "球員資料讀取失敗：" + error.message;
+
+          playerArea.style.display = "block";
           button.textContent = "重新載入球員";
         } finally {
           button.disabled = false;
         }
       };
 
-      item.append(
-        name,
-        shortName,
-        group,
-        coach,
-        assistantCoach,
-        manager,
-        leader,
-        button,
-        playerArea
-      );
-
+      item.append(header, staff, button, playerArea);
       list.appendChild(item);
     });
 
   } catch (error) {
-    status.textContent = "球隊資料讀取失敗：" + error.message;
+    status.textContent =
+      "球隊資料讀取失敗：" + error.message;
   }
 }
 
