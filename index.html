@@ -71,13 +71,23 @@
       gap: 15px;
     }
 
-    .item {
-      background: white;
-      border-radius: 12px;
-      padding: 23px 12px;
-      text-align: center;
-      box-shadow: 0 2px 10px #10233f0d;
-    }
+   .item {
+    background: #FFFFFF;
+    border: 1px solid #D7F0ED;
+    border-radius: 16px;
+    padding: 23px 12px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(16, 59, 70, 0.08);
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.item:hover {
+    background: #E5F8F5;
+    border-color: #42C7C5;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(66, 199, 197, 0.2);
+}
 
     .item .icon {
       font-size: 29px;
