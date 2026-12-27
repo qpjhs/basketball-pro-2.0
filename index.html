@@ -3939,7 +3939,10 @@ window.addEventListener("message", function(event) {
     message.style.color = "green";
 
     alert("教練登入成功！");
-
+document.getElementById("coachDashboardPage").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
   } else {
 
     message.textContent = result.message || "教練登入失敗";
