@@ -539,18 +539,8 @@
     <label>球隊簡稱</label>
     <input id="coachTeamShortName" type="text">
 
-    <label>球隊 LOGO（上傳圖片）</label>
-<input
-  id="coachTeamLogoFile"
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
-  onchange="previewCoachTeamLogo()"
->
-<img
-  id="coachTeamLogoPreview"
-  style="display:none;margin-top:10px;width:100px;height:100px;object-fit:contain;border-radius:8px;"
->
-<input id="coachTeamLogo" type="hidden">
+    <label>球隊 LOGO 網址</label>
+    <input id="coachTeamLogo" type="text">
 
     <label>組別</label>
     <select id="coachTeamGroup">
@@ -843,18 +833,8 @@
   <label>球隊簡稱</label>
   <input id="teamShortName" type="text" placeholder="請輸入球隊簡稱">
 
-  <label>球隊 LOGO</label>
-<input
-  id="teamLogoFile"
-  type="file"
-  accept="image/jpeg,image/png,image/webp"
-  onchange="previewAdminTeamLogo()"
->
-<img
-  id="teamLogoPreview"
-  style="display:none;margin-top:10px;width:100px;height:100px;object-fit:contain;border-radius:8px;"
->
-<input id="teamLogo" type="hidden">
+  <label>球隊 LOGO 網址</label>
+  <input id="teamLogo" type="text" placeholder="請輸入 LOGO 網址">
 
   <label>組別</label>
 <select id="teamGroup">
@@ -3245,122 +3225,31 @@ async function saveNewEvent() {
     alert("新增失敗：" + error.message);
   }
 }
-
-  // 儲存新增球隊
-// 管理員新增球隊：預覽 LOGO
-function previewAdminTeamLogo() {
-  const input = document.getElementById("teamLogoFile");
-  const preview = document.getElementById("teamLogoPreview");
-  const file = input.files[0];
-
-  if (!file) {
-    preview.style.display = "none";
-    return;
-  }
-
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    alert("LOGO 只允許 JPG、PNG、WEBP 格式");
-    input.value = "";
-    preview.style.display = "none";
-    return;
-  }
-
-  if (file.size > 2 * 1024 * 1024) {
-    alert("LOGO 圖片不可超過 2MB");
-    input.value = "";
-    preview.style.display = "none";
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-}
-  // 儲存新增球隊（支援 LOGO 圖片上傳）
+// 儲存新增球隊
 async function saveNewTeam() {
 
   const teamName = document.getElementById("teamName").value.trim();
-  const token = sessionStorage.getItem("qp_admin_token");
-
-  if (!token) {
-    alert("管理員登入已失效，請重新登入");
-    return;
-  }
 
   if (!teamName) {
     alert("請輸入球隊名稱");
     return;
   }
 
-  const logoInput = document.getElementById("teamLogoFile");
-  const logoFile = logoInput ? logoInput.files[0] : null;
-
   const params = {
     op: "add",
     "所屬賽事編號": document.getElementById("teamEventId").value.trim(),
     "球隊名稱": teamName,
     "球隊簡稱": document.getElementById("teamShortName").value.trim(),
-    "球隊LOGO": "",
+    "球隊LOGO": document.getElementById("teamLogo").value.trim(),
     "組別": document.getElementById("teamGroup").value.trim(),
     "教練": document.getElementById("teamCoach").value.trim(),
-    "助理教練": document.getElementById("teamAssistantCoach").value.trim(),
-    "管理": document.getElementById("teamManager").value.trim(),
-    "領隊": document.getElementById("teamLeader").value.trim(),
-    token: token
+"助理教練": document.getElementById("teamAssistantCoach").value.trim(),
+"管理": document.getElementById("teamManager").value.trim(),
+"領隊": document.getElementById("teamLeader").value.trim(),
+    token: sessionStorage.getItem("qp_admin_token")
   };
 
-  if (!params["所屬賽事編號"] || !params["組別"]) {
-    alert("請選擇所屬賽事及組別");
-    return;
-  }
-
-  if (logoFile) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(logoFile.type)) {
-      alert("LOGO 只允許 JPG、PNG、WEBP 格式");
-      return;
-    }
-
-    if (logoFile.size > 2 * 1024 * 1024) {
-      alert("LOGO 圖片不可超過 2MB");
-      return;
-    }
-  }
-
-  if (!confirm("確定新增這支球隊嗎？")) return;
-
   try {
-
-    // 有選擇 LOGO，先上傳 Google Drive
-    if (logoFile) {
-
-      const imageData = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-
-        reader.onload = () => {
-          resolve(reader.result.split(",")[1]);
-        };
-
-        reader.onerror = () => {
-          reject(new Error("讀取 LOGO 圖片失敗"));
-        };
-
-        reader.readAsDataURL(logoFile);
-      });
-
-      const uploadResult = await apiRequest("uploadAdminTeamLogo", {
-        token: token,
-        imageData: imageData,
-        mimeType: logoFile.type,
-        fileName: logoFile.name
-      });
-
-      if (!uploadResult.success || !uploadResult.logoUrl) {
-        throw new Error(uploadResult.message || "LOGO 上傳失敗");
-      }
-
-      params["球隊LOGO"] = uploadResult.logoUrl;
-    }
-
-    // 新增球隊資料
     const result = await apiRequest("teams", params);
 
     if (!result.success) {
@@ -3368,28 +3257,17 @@ async function saveNewTeam() {
     }
 
     alert("球隊新增成功！");
-
     closeAddTeamForm();
 
     document.querySelectorAll("#addTeamForm input").forEach(input => {
       input.value = "";
     });
 
-    const preview = document.getElementById("teamLogoPreview");
-
-    if (preview) {
-      preview.src = "";
-      preview.style.display = "none";
-    }
-
     await loadTeamList();
 
   } catch (error) {
-
     console.error("新增球隊失敗：", error);
-
     alert("新增失敗：" + error.message);
-
   }
 }
   // 新增賽程
@@ -5558,38 +5436,8 @@ async function loadCoachTeamEvents() {
     select.appendChild(option);
   });
 }
-// 教練建立球隊：LOGO 圖片預覽
-function previewCoachTeamLogo() {
 
-  const input = document.getElementById("coachTeamLogoFile");
-  const preview = document.getElementById("coachTeamLogoPreview");
-  const file = input.files[0];
-
-  if (!file) {
-    preview.style.display = "none";
-    preview.src = "";
-    return;
-  }
-
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    alert("LOGO 只允許 JPG、PNG、WEBP 格式");
-    input.value = "";
-    preview.style.display = "none";
-    return;
-  }
-
-  if (file.size > 2 * 1024 * 1024) {
-    alert("LOGO 圖片不可超過 2MB");
-    input.value = "";
-    preview.style.display = "none";
-    return;
-  }
-
-  preview.src = URL.createObjectURL(file);
-  preview.style.display = "block";
-}
 async function saveCoachTeam() {
-
   const token = sessionStorage.getItem("qp_coach_token");
 
   if (!token) {
@@ -5597,16 +5445,12 @@ async function saveCoachTeam() {
     return;
   }
 
-  const logoInput = document.getElementById("coachTeamLogo");
-  const logoFileInput = document.getElementById("coachTeamLogoFile");
-  const logoFile = logoFileInput ? logoFileInput.files[0] : null;
-
   const params = {
     token: token,
     "所屬賽事編號": document.getElementById("coachTeamEventId").value,
     "球隊名稱": document.getElementById("coachTeamName").value.trim(),
     "球隊簡稱": document.getElementById("coachTeamShortName").value.trim(),
-    "球隊LOGO": logoInput.value.trim(),
+    "球隊LOGO": document.getElementById("coachTeamLogo").value.trim(),
     "組別": document.getElementById("coachTeamGroup").value,
     "教練": document.getElementById("coachTeamCoach").value.trim(),
     "助理教練": document.getElementById("coachTeamAssistant").value.trim(),
@@ -5614,105 +5458,47 @@ async function saveCoachTeam() {
     "領隊": document.getElementById("coachTeamLeader").value.trim()
   };
 
-  if (
-    !params["所屬賽事編號"] ||
-    !params["球隊名稱"] ||
-    !params["組別"]
-  ) {
+  if (!params["所屬賽事編號"] ||
+      !params["球隊名稱"] ||
+      !params["組別"]) {
     alert("請選擇賽事，並填寫球隊名稱及組別");
     return;
   }
 
-  if (logoFile) {
-    if (!["image/jpeg", "image/png", "image/webp"].includes(logoFile.type)) {
-      alert("LOGO 只允許 JPG、PNG、WEBP 格式");
-      return;
-    }
-
-    if (logoFile.size > 2 * 1024 * 1024) {
-      alert("LOGO 圖片不可超過 2MB");
-      return;
-    }
-  }
-
   if (!confirm("確定建立這支球隊嗎？")) return;
 
-  const status = document.getElementById("coachTeamStatus");
-  status.textContent = "正在建立球隊，請稍候...";
+  let frame = document.getElementById("coachTeamFrame");
 
-  try {
+if (!frame) {
+  frame = document.createElement("iframe");
+  frame.id = "coachTeamFrame";
+  frame.name = "coachTeamFrame";
+  frame.style.display = "none";
+  document.body.appendChild(frame);
+}
 
-    // 有選擇圖片時，先上傳 Google Drive
-    if (logoFile) {
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "coachTeamFrame";
 
-      const imageData = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
+  Object.entries({
+    action: "coachCreateTeam",
+    ...params
+  }).forEach(([key, value]) => {
+    const input = document.createElement("input");
+    input.type = "hidden";
+    input.name = key;
+    input.value = value;
+    form.appendChild(input);
+  });
 
-        reader.onload = () => {
-          resolve(reader.result.split(",")[1]);
-        };
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
 
-        reader.onerror = () => {
-          reject(new Error("讀取 LOGO 圖片失敗"));
-        };
-
-        reader.readAsDataURL(logoFile);
-      });
-
-      const uploadResult = await postData({
-        action: "uploadCoachTeamLogo",
-        token: token,
-        imageData: imageData,
-        mimeType: logoFile.type,
-        fileName: logoFile.name
-      });
-
-      if (!uploadResult || !uploadResult.logoUrl) {
-        throw new Error("LOGO 上傳失敗");
-      }
-
-      params["球隊LOGO"] = uploadResult.logoUrl;
-      logoInput.value = uploadResult.logoUrl;
-    }
-
-    // 建立球隊資料
-    let frame = document.getElementById("coachTeamFrame");
-
-    if (!frame) {
-      frame = document.createElement("iframe");
-      frame.id = "coachTeamFrame";
-      frame.name = "coachTeamFrame";
-      frame.style.display = "none";
-      document.body.appendChild(frame);
-    }
-
-    const form = document.createElement("form");
-    form.method = "POST";
-    form.action = API_URL;
-    form.target = "coachTeamFrame";
-
-    Object.entries({
-      action: "coachCreateTeam",
-      ...params
-    }).forEach(([key, value]) => {
-      const input = document.createElement("input");
-      input.type = "hidden";
-      input.name = key;
-      input.value = value;
-      form.appendChild(input);
-    });
-
-    document.body.appendChild(form);
-    form.submit();
-    form.remove();
-
-    status.textContent = "正在建立球隊，請稍候...";
-
-  } catch (error) {
-    console.error("建立球隊失敗：", error);
-    alert(error.message || "建立球隊失敗");
-    status.textContent = "建立失敗，請再試一次。";
-  }
+  document.getElementById("coachTeamStatus").textContent =
+    "正在建立球隊，請稍候...";
 }
 
 function editCoachTeam(team) {
