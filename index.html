@@ -833,8 +833,18 @@
   <label>球隊簡稱</label>
   <input id="teamShortName" type="text" placeholder="請輸入球隊簡稱">
 
-  <label>球隊 LOGO 網址</label>
-  <input id="teamLogo" type="text" placeholder="請輸入 LOGO 網址">
+  <label>球隊 LOGO</label>
+<input
+  id="teamLogoFile"
+  type="file"
+  accept="image/jpeg,image/png,image/webp"
+  onchange="previewAdminTeamLogo()"
+>
+<img
+  id="teamLogoPreview"
+  style="display:none;margin-top:10px;width:100px;height:100px;object-fit:contain;border-radius:8px;"
+>
+<input id="teamLogo" type="hidden">
 
   <label>組別</label>
 <select id="teamGroup">
