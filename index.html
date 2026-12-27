@@ -50,12 +50,54 @@
     }
 
     .hero {
-    background: linear-gradient(135deg, #42C7C5, #8BE3D5);
-    color: #103B46;
-    border-radius: 16px;
-    padding: 35px 28px;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 22px rgba(16, 59, 70, 0.12);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  min-height: 220px;
+  overflow: hidden;
+  background:
+    linear-gradient(120deg, #00bfae 0%, #72e8d8 55%, #00a99d 100%);
+  color: #063b4b;
+  border-radius: 20px;
+  padding: 30px 38px;
+  margin-bottom: 25px;
+  box-shadow: 0 8px 22px rgba(0, 120, 120, 0.2);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+}
+
+.hero-mascot {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 34%;
+  display: flex;
+  justify-content: center;
+}
+
+.hero-mascot img {
+  width: 100%;
+  max-width: 260px;
+  height: 200px;
+  object-fit: contain;
+}
+
+.hero h1 {
+  margin: 0 0 12px;
+  font-size: 38px;
+  font-weight: 900;
+  color: #063b4b;
+}
+
+.hero p {
+  color: #063b4b;
+  font-weight: 700;
+  margin: 0;
 }
 
     .hero h1 {
@@ -266,9 +308,15 @@
 <main>
 
   <section class="hero">
-    <h1>獵豹籃球資訊網站</h1>
-    <p>賽程、即時比分、戰績排名、球隊數據，一站掌握。</p>
-  </section>
+    <div class="hero-content">
+        <h1>獵豹籃球工作室</h1>
+        <p>賽程、即時比分、戰績排名、球隊數據，一站掌握。</p>
+    </div>
+
+    <div class="hero-mascot">
+        <img src="qph-logo.png.jpg" alt="獵豹籃球吉祥物">
+    </div>
+</section>
 
   <div class="section-title">
   賽事管理平台
