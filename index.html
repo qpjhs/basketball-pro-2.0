@@ -4658,11 +4658,42 @@ async function saveCoachPlayerEdit(player) {
       ["領隊", "領隊"]
     ];
 
-    fields.forEach(([key, label]) => {
-      const p = document.createElement("p");
-      p.textContent = label + "：" + (team[key] || "未設定");
-      info.appendChild(p);
-    });
+    info.innerHTML = "";
+
+fields.forEach(([key, label]) => {
+  if (key === "球隊LOGO") {
+    const p = document.createElement("p");
+    p.textContent = "球隊 LOGO：";
+    info.appendChild(p);
+
+    if (team[key]) {
+      const img = document.createElement("img");
+      img.src = team[key];
+      img.alt = "球隊 LOGO";
+      img.style.maxWidth = "150px";
+      img.style.maxHeight = "150px";
+      img.style.objectFit = "contain";
+      img.style.display = "block";
+      img.style.margin = "10px 0 20px";
+      img.onerror = () => {
+        img.style.display = "none";
+        p.textContent = "球隊 LOGO：圖片無法載入";
+      };
+      info.appendChild(img);
+    } else {
+      const empty = document.createElement("span");
+      empty.textContent = "未設定";
+      p.appendChild(empty);
+    }
+
+    return;
+  }
+
+  const p = document.createElement("p");
+  p.textContent = label + "：" + (team[key] || "未設定");
+  info.appendChild(p);
+});
+
 
     const editButton = document.createElement("button");
 editButton.textContent = "修改我的球隊";
