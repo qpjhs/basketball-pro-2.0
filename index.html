@@ -4620,6 +4620,7 @@ function uploadCoachPlayerPhotoForCoach(file, token) {
   }
 }
 // 修改球員：顯示編輯表單
+// 修改球員：顯示編輯表單（含照片更換）
 function editCoachPlayer(player) {
   const container = document.getElementById("coachPlayerList");
 
@@ -4659,6 +4660,50 @@ function editCoachPlayer(player) {
     label.appendChild(input);
     form.appendChild(label);
   });
+
+  // 球員照片上傳
+  const photoLabel = document.createElement("label");
+  photoLabel.textContent = "球員照片（選擇新照片即可更換）";
+  photoLabel.style.cssText =
+    "display:block;margin-top:15px;";
+
+  const photoInput = document.createElement("input");
+  photoInput.type = "file";
+  photoInput.id = "editCoachPlayerPhoto";
+  photoInput.accept = "image/jpeg,image/png,image/webp";
+  photoInput.style.cssText =
+    "display:block;margin-top:8px;";
+
+  const photoPreview = document.createElement("img");
+  photoPreview.id = "editCoachPlayerPhotoPreview";
+  photoPreview.src = player["球員照片"] || "";
+  photoPreview.style.cssText =
+    "display:" + (player["球員照片"] ? "block" : "none") +
+    ";margin-top:10px;max-width:120px;max-height:120px;object-fit:cover;border-radius:8px;";
+
+  photoInput.onchange = function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      alert("照片不可超過 2MB");
+      this.value = "";
+      return;
+    }
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("照片只允許 JPG、PNG、WEBP 格式");
+      this.value = "";
+      return;
+    }
+
+    photoPreview.src = URL.createObjectURL(file);
+    photoPreview.style.display = "block";
+  };
+
+  photoLabel.appendChild(photoInput);
+  form.appendChild(photoLabel);
+  form.appendChild(photoPreview);
 
   const saveButton = document.createElement("button");
   saveButton.textContent = "儲存修改";
