@@ -588,7 +588,62 @@
 
   <p id="coachPlayerStatus">準備載入球員資料...</p>
 
-  <div id="coachPlayerList"></div>
+<!-- 新增球員按鈕 -->
+<button onclick="showCoachPlayerForm()"
+        style="padding:10px 18px; margin:12px 0; background:#16a34a; color:white; border:none; border-radius:6px; cursor:pointer;">
+  ＋ 新增球員
+</button>
+
+<!-- 球員新增表單 -->
+<div id="coachPlayerForm"
+     style="display:none; background:#f5f5f5; padding:20px; margin:15px 0; border-radius:10px;">
+
+  <h3>新增球員資料</h3>
+
+  <label>球員姓名</label>
+  <input id="newCoachPlayerName" type="text" placeholder="請輸入姓名">
+
+  <label>背號</label>
+  <input id="newCoachPlayerNumber" type="number" placeholder="請輸入背號">
+
+  <label>年級</label>
+  <select id="newCoachPlayerGrade">
+    <option value="">請選擇年級</option>
+    <option value="七年級">七年級</option>
+    <option value="八年級">八年級</option>
+    <option value="九年級">九年級</option>
+  </select>
+
+  <label>身高（公分）</label>
+  <input id="newCoachPlayerHeight" type="number" placeholder="請輸入身高">
+
+  <label>位置</label>
+  <select id="newCoachPlayerPosition">
+    <option value="">請選擇位置</option>
+    <option value="PG">控球後衛 PG</option>
+    <option value="SG">得分後衛 SG</option>
+    <option value="SF">小前鋒 SF</option>
+    <option value="PF">大前鋒 PF</option>
+    <option value="C">中鋒 C</option>
+  </select>
+
+  <label>備註</label>
+  <input id="newCoachPlayerNote" type="text" placeholder="選填">
+
+  <div style="margin-top:15px;">
+    <button onclick="saveNewCoachPlayer()"
+            style="padding:10px 20px; background:#2563eb; color:white; border:none; border-radius:6px;">
+      儲存球員
+    </button>
+
+    <button onclick="hideCoachPlayerForm()"
+            style="padding:10px 20px; margin-left:8px;">
+      取消
+    </button>
+  </div>
+</div>
+
+<div id="coachPlayerList"></div>
 
 </section>
   <!-- 比分管理頁面 -->
@@ -4344,7 +4399,78 @@ const photoUrl = driveFileId
   }
 
 }
+// 顯示新增球員表單
+function showCoachPlayerForm() {
+  document.getElementById("coachPlayerForm").style.display = "block";
+}
 
+// 隱藏新增球員表單
+function hideCoachPlayerForm() {
+  document.getElementById("coachPlayerForm").style.display = "none";
+}
+
+// 儲存新增球員
+async function saveNewCoachPlayer() {
+  const token = sessionStorage.getItem("qp_coach_token");
+
+  const playerName = document.getElementById("newCoachPlayerName").value.trim();
+  const playerNumber = document.getElementById("newCoachPlayerNumber").value.trim();
+  const grade = document.getElementById("newCoachPlayerGrade").value;
+  const height = document.getElementById("newCoachPlayerHeight").value.trim();
+  const position = document.getElementById("newCoachPlayerPosition").value;
+  const note = document.getElementById("newCoachPlayerNote").value.trim();
+
+  if (!token) {
+    alert("登入狀態已失效，請重新登入");
+    return;
+  }
+
+  if (!playerName) {
+    alert("請輸入球員姓名");
+    return;
+  }
+
+  const button = document.querySelector(
+    '#coachPlayerForm button[onclick="saveNewCoachPlayer()"]'
+  );
+
+  button.disabled = true;
+  button.textContent = "儲存中...";
+
+  try {
+    const result = await apiRequest("coachPlayerSave", {
+      token: token,
+      op: "add",
+      "球員姓名": playerName,
+      "背號": playerNumber,
+      "年級": grade,
+      "身高": height,
+      "位置": position,
+      "備註": note
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "新增球員失敗");
+    }
+
+    alert("球員新增成功！");
+    document.getElementById("newCoachPlayerName").value = "";
+    document.getElementById("newCoachPlayerNumber").value = "";
+    document.getElementById("newCoachPlayerGrade").value = "";
+    document.getElementById("newCoachPlayerHeight").value = "";
+    document.getElementById("newCoachPlayerPosition").value = "";
+    document.getElementById("newCoachPlayerNote").value = "";
+
+    hideCoachPlayerForm();
+    await loadCoachPlayers();
+
+  } catch (error) {
+    alert("新增失敗：" + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "儲存球員";
+  }
+}
 async function loadCoachTeam() {
   const token = sessionStorage.getItem("qp_coach_token");
   const status = document.getElementById("coachTeamStatus");
