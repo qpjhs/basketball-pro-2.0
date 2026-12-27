@@ -637,7 +637,7 @@
     type="file"
     id="newCoachPlayerPhoto"
     accept="image/jpeg,image/png,image/webp"
-  >
+ onchange="previewNewCoachPlayerPhoto()" >
 
   <div style="margin-top:10px;">
     <img
@@ -4429,7 +4429,99 @@ function hideCoachPlayerForm() {
 }
 
 // 儲存新增球員
-async function saveNewCoachPlayer() {
+// 新增球員照片預覽
+function previewNewCoachPlayerPhoto() {
+  const file = document.getElementById("newCoachPlayerPhoto").files[0];
+  const preview = document.getElementById("newCoachPlayerPhotoPreview");
+
+  if (!file) return;
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("照片不可超過 2MB");
+    document.getElementById("newCoachPlayerPhoto").value = "";
+    preview.style.display = "none";
+    return;
+  }
+
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = "block";
+}
+   // 教練新增球員照片上傳
+function uploadCoachPlayerPhotoForCoach(file, token) {
+  return new Promise((resolve, reject) => {
+    const frame = document.getElementById("coachPlayerPhotoFrame") ||
+      (() => {
+        const iframe = document.createElement("iframe");
+        iframe.id = "coachPlayerPhotoFrame";
+        iframe.name = "coachPlayerPhotoFrame";
+        iframe.style.display = "none";
+        document.body.appendChild(iframe);
+        return iframe;
+      })();
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      const imageData = reader.result.split(",")[1];
+
+      const form = document.createElement("form");
+      form.method = "POST";
+      form.action = API_URL;
+      form.target = "coachPlayerPhotoFrame";
+      form.style.display = "none";
+
+      const fields = {
+        action: "uploadCoachPlayerPhoto",
+        token: token,
+        imageData: imageData,
+        mimeType: file.type,
+        fileName: file.name
+      };
+
+      Object.entries(fields).forEach(([key, value]) => {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = value;
+        form.appendChild(input);
+      });
+
+      const handleMessage = function (event) {
+        if (
+          event.origin !== "https://script.google.com" &&
+          !event.origin.endsWith(".googleusercontent.com")
+        ) return;
+
+        if (
+          !event.data ||
+          event.data.type !== "QP_COACH_PLAYER_PHOTO_RESULT"
+        ) return;
+
+        window.removeEventListener("message", handleMessage);
+        form.remove();
+
+        const result = event.data.payload;
+
+        if (result && result.success && result.photoUrl) {
+          resolve(result);
+        } else {
+          reject(new Error(result?.message || "球員照片上傳失敗"));
+        }
+      };
+
+      window.addEventListener("message", handleMessage);
+      document.body.appendChild(form);
+      form.submit();
+    };
+
+    reader.onerror = function () {
+      reject(new Error("讀取球員照片失敗"));
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+      async function saveNewCoachPlayer() {
   const token = sessionStorage.getItem("qp_coach_token");
 
   const playerName = document.getElementById("newCoachPlayerName").value.trim();
@@ -4438,6 +4530,9 @@ async function saveNewCoachPlayer() {
   const height = document.getElementById("newCoachPlayerHeight").value.trim();
   const position = document.getElementById("newCoachPlayerPosition").value;
   const note = document.getElementById("newCoachPlayerNote").value.trim();
+
+  const photoInput = document.getElementById("newCoachPlayerPhoto");
+  const photoFile = photoInput ? photoInput.files[0] : null;
 
   if (!token) {
     alert("登入狀態已失效，請重新登入");
@@ -4457,6 +4552,30 @@ async function saveNewCoachPlayer() {
   button.textContent = "儲存中...";
 
   try {
+    let photoUrl = "";
+
+    // 有選擇照片時，先上傳照片
+    if (photoFile) {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type)) {
+        throw new Error("照片只允許 JPG、PNG、WEBP 格式");
+      }
+
+      if (photoFile.size > 2 * 1024 * 1024) {
+        throw new Error("照片不可超過 2MB");
+      }
+
+      button.textContent = "照片上傳中...";
+
+      const uploadResult = await uploadCoachPlayerPhotoForCoach(
+        photoFile,
+        token
+      );
+
+      photoUrl = uploadResult.photoUrl;
+    }
+
+    button.textContent = "儲存球員中...";
+
     const result = await apiRequest("coachPlayerSave", {
       token: token,
       op: "add",
@@ -4465,6 +4584,7 @@ async function saveNewCoachPlayer() {
       "年級": grade,
       "身高": height,
       "位置": position,
+      "球員照片": photoUrl,
       "備註": note
     });
 
@@ -4473,12 +4593,21 @@ async function saveNewCoachPlayer() {
     }
 
     alert("球員新增成功！");
+
     document.getElementById("newCoachPlayerName").value = "";
     document.getElementById("newCoachPlayerNumber").value = "";
     document.getElementById("newCoachPlayerGrade").value = "";
     document.getElementById("newCoachPlayerHeight").value = "";
     document.getElementById("newCoachPlayerPosition").value = "";
     document.getElementById("newCoachPlayerNote").value = "";
+
+    if (photoInput) photoInput.value = "";
+
+    const preview = document.getElementById("newCoachPlayerPhotoPreview");
+    if (preview) {
+      preview.src = "";
+      preview.style.display = "none";
+    }
 
     hideCoachPlayerForm();
     await loadCoachPlayers();
