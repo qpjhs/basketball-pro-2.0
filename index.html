@@ -629,7 +629,23 @@
 
   <label>備註</label>
   <input id="newCoachPlayerNote" type="text" placeholder="選填">
+<!-- 球員照片上傳 -->
+<div style="margin-top:15px;">
+  <label>球員照片（JPG、PNG、WEBP，最大 2MB）</label>
 
+  <input
+    type="file"
+    id="newCoachPlayerPhoto"
+    accept="image/jpeg,image/png,image/webp"
+  >
+
+  <div style="margin-top:10px;">
+    <img
+      id="newCoachPlayerPhotoPreview"
+      style="display:none;max-width:120px;max-height:120px;object-fit:cover;border-radius:10px;"
+    >
+  </div>
+</div>
   <div style="margin-top:15px;">
     <button onclick="saveNewCoachPlayer()"
             style="padding:10px 20px; background:#2563eb; color:white; border:none; border-radius:6px;">
