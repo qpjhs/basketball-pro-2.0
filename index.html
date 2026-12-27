@@ -4668,7 +4668,12 @@ fields.forEach(([key, label]) => {
 
     if (team[key]) {
       const img = document.createElement("img");
-      img.src = team[key];
+      const logoUrl = team[key] || "";
+const match = logoUrl.match(/[?&]id=([^&]+)/);
+
+img.src = match
+  ? `https://drive.google.com/thumbnail?id=${match[1]}&sz=w500`
+  : logoUrl;
       img.alt = "球隊 LOGO";
       img.style.maxWidth = "150px";
       img.style.maxHeight = "150px";
