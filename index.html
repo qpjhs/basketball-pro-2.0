@@ -124,7 +124,30 @@
   background: transparent;
   filter: drop-shadow(0 5px 8px rgba(0, 40, 80, 0.18));
 }
+/* 右側 QPH Logo 後方獵豹浮水圖 */
+.hero-mascot {
+  position: relative;
+  isolation: isolate;
+}
 
+.hero-mascot::before {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: url("1228.png") center / contain no-repeat;
+  opacity: 0.08;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.hero-mascot img {
+  position: relative;
+  z-index: 2;
+}
 .hero h1 {
   margin: 0 0 12px;
   font-size: 38px;
