@@ -337,11 +337,42 @@
     font-size: 24px;
   }
 }
+ /* 左側贊助商廣告 */
+.left-sponsor-ad {
+    position: fixed;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 150px;
+    z-index: 1000;
+    display: block;
+}
+
+.left-sponsor-ad img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+/* 手機版暫時隱藏側邊廣告 */
+@media (max-width: 1000px) {
+    .left-sponsor-ad {
+        display: none;
+    }
+}
   </style>
 </head>
 
 <body>
-
+<a
+    class="left-sponsor-ad"
+    href="https://sites.google.com/view/qp-jbl"
+    target="_blank"
+    rel="noopener noreferrer">
+    <img src="jiaruen.png" alt="青埔盃贊助商">
+</a>
 <header>
     <div class="brand">
         <img src="1228.png" alt="獵豹籃球吉祥物">
