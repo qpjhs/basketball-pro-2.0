@@ -4725,7 +4725,7 @@ async function loadStandings() {
   content.innerHTML = "";
 
   try {
-    const eventId = currentEvents[0]?.event_id;
+    const eventId = currentEvents[0]?.["賽事編號"];
     const groupName = document.getElementById("standingsGroup").value;
 
     if (!eventId) {
