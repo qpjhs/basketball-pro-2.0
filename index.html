@@ -430,7 +430,9 @@
   <small>比賽比分資訊</small>
 </div>
 
-  <div class="item">
+  <div class="item"
+     onclick="openStandingsPage()"
+     style="cursor:pointer;">
     <div class="icon">📊</div>
     <strong>戰績排名</strong>
     <small>勝率及得失分</small>
@@ -4670,7 +4672,134 @@ playerArea.appendChild(card);
   }
 }
 
-function closePublicTeamList() {
+// =====================================
+// 戰績排名｜公開查詢
+// =====================================
+async function openStandingsPage() {
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector(".grid").style.display = "none";
+
+  const oldPage = document.getElementById("standingsPage");
+  if (oldPage) oldPage.remove();
+
+  const page = document.createElement("section");
+  page.id = "standingsPage";
+  page.style.cssText = "max-width:1150px;margin:30px auto;padding:20px;";
+
+  page.innerHTML = `
+    <div style="background:#101c32;color:white;padding:24px;border-radius:16px;">
+      <h2>🏆 戰績排名</h2>
+      <p>依照各組已結束賽事統計</p>
+      <button onclick="closeStandingsPage()"
+        style="padding:10px 18px;border:0;border-radius:8px;cursor:pointer;">
+        返回首頁
+      </button>
+    </div>
+
+    <div style="margin:20px 0;">
+      <label>選擇組別：</label>
+      <select id="standingsGroup"
+        onchange="loadStandings()"
+        style="padding:10px;border-radius:8px;">
+        <option value="國男組">國男組</option>
+        <option value="國女組">國女組</option>
+      </select>
+    </div>
+
+    <div id="standingsStatus">正在載入戰績...</div>
+    <div id="standingsContent"></div>
+  `;
+
+  document.body.appendChild(page);
+  await loadStandings();
+}
+
+async function loadStandings() {
+  const status = document.getElementById("standingsStatus");
+  const content = document.getElementById("standingsContent");
+
+  if (!status || !content) return;
+
+  status.textContent = "正在讀取戰績...";
+  content.innerHTML = "";
+
+  try {
+    const eventId = currentEvents[0]?.event_id;
+    const groupName = document.getElementById("standingsGroup").value;
+
+    if (!eventId) {
+      throw new Error("找不到目前賽事資料");
+    }
+
+    const result = await apiRequest("standings", {
+      eventId: eventId,
+      groupName: groupName
+    });
+
+    if (!result || !result.success) {
+      throw new Error(result?.message || "戰績讀取失敗");
+    }
+
+    const records = result.records || result;
+
+    if (!Array.isArray(records) || records.length === 0) {
+      status.textContent = "目前尚無已結束的比賽資料";
+      return;
+    }
+
+    status.textContent = "目前排名如下";
+
+    let html = `
+      <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;background:white;">
+        <thead>
+          <tr style="background:#101c32;color:white;">
+            <th style="padding:12px;">排名</th>
+            <th style="padding:12px;">球隊</th>
+            <th style="padding:12px;">出賽</th>
+            <th style="padding:12px;">勝</th>
+            <th style="padding:12px;">敗</th>
+            <th style="padding:12px;">得分</th>
+            <th style="padding:12px;">失分</th>
+            <th style="padding:12px;">得失分差</th>
+          </tr>
+        </thead>
+        <tbody>
+    `;
+
+    records.forEach(team => {
+      html += `
+        <tr style="border-bottom:1px solid #ddd;text-align:center;">
+          <td style="padding:12px;">${team.rank}</td>
+          <td style="padding:12px;text-align:left;">${team.teamName}</td>
+          <td style="padding:12px;">${team.played}</td>
+          <td style="padding:12px;">${team.wins}</td>
+          <td style="padding:12px;">${team.losses}</td>
+          <td style="padding:12px;">${team.pointsFor}</td>
+          <td style="padding:12px;">${team.pointsAgainst}</td>
+          <td style="padding:12px;">${team.pointDifference}</td>
+        </tr>
+      `;
+    });
+
+    html += "</tbody></table></div>";
+    content.innerHTML = html;
+
+  } catch (error) {
+    status.textContent = "讀取失敗：" + error.message;
+  }
+}
+
+function closeStandingsPage() {
+  const page = document.getElementById("standingsPage");
+  if (page) page.remove();
+
+  document.querySelector(".hero").style.display = "block";
+  document.querySelector(".section-title").style.display = "block";
+  document.querySelector(".grid").style.display = "grid";
+}
+      function closePublicTeamList() {
   document.getElementById("publicTeamListPage").style.display = "none";
 
   document.querySelector(".hero").style.display = "block";
