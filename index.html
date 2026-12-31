@@ -4375,7 +4375,9 @@ async function openPublicTeamList() {
       `;
 
       const group = document.createElement("span");
-      group.textContent = team["組別"] || "未設定組別";
+      group.textContent =
+  (team["正式組別"] || team["組別"] || "未設定組別") +
+  (team["預賽分組"] ? "｜" + team["預賽分組"] : "");
       group.style.cssText = `
         display:inline-block;
         padding:5px 11px;
