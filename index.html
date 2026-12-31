@@ -4807,7 +4807,52 @@ const eventId = eventResult.records[0]["賽事編號"];
     status.textContent = "讀取失敗：" + error.message;
   }
 }
+// 自動載入戰績分組
+async function loadStandingsGroups() {
+  const select = document.getElementById("standingsGroup");
 
+  if (!select) return;
+
+  try {
+    const eventResult = await apiRequest("events");
+
+    if (!eventResult.success || !eventResult.records.length) {
+      throw new Error("目前沒有賽事資料");
+    }
+
+    const eventId = eventResult.records[0]["賽事編號"];
+
+    const result = await apiRequest("standingsGroups", {
+      eventId: eventId
+    });
+
+    if (!result.success) {
+      throw new Error(result.message || "分組讀取失敗");
+    }
+
+    const groups = result.records || [];
+
+    select.innerHTML = "";
+
+    if (groups.length === 0) {
+      select.innerHTML = '<option value="">目前沒有分組</option>';
+      return;
+    }
+
+    groups.forEach(group => {
+      const option = document.createElement("option");
+      option.value = group;
+      option.textContent = group;
+      select.appendChild(option);
+    });
+
+    await loadStandings();
+
+  } catch (error) {
+    select.innerHTML = '<option value="">分組載入失敗</option>';
+    console.error("戰績分組載入失敗：", error);
+  }
+}
 function closeStandingsPage() {
   const page = document.getElementById("standingsPage");
   if (page) page.remove();
