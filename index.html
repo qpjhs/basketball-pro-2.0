@@ -5554,7 +5554,9 @@ teamTitle.style.fontSize = "25px";
 teamTitle.style.color = "#1e293b";
 
 const group = document.createElement("span");
-group.textContent = team["組別"] || "尚未設定組別";
+group.textContent =
+  (team["正式組別"] || team["組別"] || "尚未設定組別") +
+  (team["預賽分組"] ? "｜" + team["預賽分組"] : "");
 group.style.display = "inline-block";
 group.style.padding = "7px 16px";
 group.style.background = "#eaf1ff";
