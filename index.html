@@ -503,6 +503,12 @@
   style="display:none; padding:10px 18px; cursor:pointer;">
   + 新增賽事
 </button>
+  <button
+  id="adminAnnouncementButton"
+  onclick="openAnnouncementManager()"
+  style="display:none; padding:10px 18px; cursor:pointer; margin-left:8px;">
+  📢 公告管理
+</button>
 
   <div id="addEventForm"
        style="display:none; margin-top:20px; padding:20px; border:1px solid #ddd; border-radius:12px;">
@@ -3665,6 +3671,7 @@ function adminLogout() {
 
   document.getElementById("adminLogoutButton").style.display = "none";
   document.getElementById("adminAddEventButton").style.display = "none";
+  document.getElementById("adminAnnouncementButton").style.display = "none";
 
   document.getElementById("adminLoginStatus").textContent = "";
 
@@ -4028,6 +4035,7 @@ if (event.data.type === "QP_COACH_LOGIN_RESULT") {
 document.getElementById("adminLoginButton").textContent =
   "管理員：" + result.adminName;
     document.getElementById("adminAddEventButton").style.display = "inline-block";
+    document.getElementById("adminAnnouncementButton").style.display = "inline-block";
 document.getElementById("adminLogoutButton").style.display = "inline-block";
 document.getElementById("adminLoginStatus").textContent = "已登入：" + result.adminName;
     loadEventList();
