@@ -2595,7 +2595,7 @@ schedules.forEach(match => {
     <p>客隊：${awayTeam?.["球隊名稱"] || match["客隊編號"] || ""}</p>
     <p>狀態：${match["比賽狀態"] || ""}</p>
 
-    ${sessionStorage.getItem("qp_admin_token") ? `
+    ${sessionStorage.getItem("qp_admin_token") && !window.qpPublicMode ? `
       <button onclick="editSchedule('${match["比賽編號"]}')">
         ✏️ 編輯賽程
       </button>
