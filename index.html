@@ -1049,6 +1049,8 @@
   <option value="社男組">社男組</option>
   <option value="社女組">社女組</option>
 </select>
+  <label>預賽分組</label>
+<input id="editTeamPreliminaryGroup" type="text" placeholder="例如：A組、B組、C組">
   <label>教練姓名</label>
   <input id="editTeamCoach" type="text">
 
@@ -1699,6 +1701,8 @@ eventSelect.value = team["所屬賽事編號"] || "";
 
     document.getElementById("editTeamGroup").value =
       team["組別"] || "";
+    document.getElementById("editTeamPreliminaryGroup").value =
+  team["預賽分組"] || "";
 
     document.getElementById("editTeamCoach").value =
   team["教練"] || "";
@@ -1747,9 +1751,7 @@ async function saveTeamEdit() {
     "球隊LOGO": document.getElementById("editTeamLogo").value.trim(),
     "組別": document.getElementById("editTeamGroup").value.trim(),
     "正式組別": document.getElementById("editTeamGroup").value.trim(),
-    "預賽分組": window.currentEditingTeam
-  ? window.currentEditingTeam["預賽分組"] || ""
-  : "",
+    "預賽分組": document.getElementById("editTeamPreliminaryGroup").value.trim(),
     "教練": document.getElementById("editTeamCoach").value.trim(),
 "助理教練": document.getElementById("editTeamAssistantCoach").value.trim(),
 "管理": document.getElementById("editTeamManager").value.trim(),
