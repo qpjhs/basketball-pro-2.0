@@ -3981,6 +3981,7 @@ event.data.type !== "QP_COACH_LOGIN_RESULT"
     && event.data.type !== "QP_CREATE_COACH_ACCOUNT_RESULT"
 && event.data.type !== "QP_MANAGE_COACH_ACCOUNT_RESULT"
 && event.data.type !== "QP_GET_COACH_ACCOUNTS_RESULT"
+    && event.data.type !== "QP_ANNOUNCEMENT_ADMIN_RESULT"
   )
 ) {
   return;
@@ -4013,6 +4014,15 @@ if (event.data.type === "QP_CREATE_COACH_ACCOUNT_RESULT") {
   if (event.data.type === "QP_GET_COACH_ACCOUNTS_RESULT") {
   window.dispatchEvent(
     new CustomEvent("qp-get-coach-accounts-result", {
+      detail: event.data.payload
+    })
+  );
+  return;
+}
+  // 公告管理結果接收
+if (event.data.type === "QP_ANNOUNCEMENT_ADMIN_RESULT") {
+  window.dispatchEvent(
+    new CustomEvent("qp-announcement-admin-result", {
       detail: event.data.payload
     })
   );
