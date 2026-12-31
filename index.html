@@ -3748,12 +3748,9 @@ async function openAnnouncementManager() {
   let response;
 
   try {
-    response = await fetch(
-      API_URL + "?action=announcements&eventId=" +
-      encodeURIComponent(eventId)
-    );
-
-    const result = await response.json();
+    const result = await apiRequest("announcements", {
+  eventId: eventId
+});
 
     if (!result.success) {
       throw new Error(result.message || "公告讀取失敗");
