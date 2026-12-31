@@ -5844,7 +5844,13 @@ function editCoachTeam(team) {
         .map(g => `<option value="${g}" ${team["組別"] === g ? "selected" : ""}>${g}</option>`)
         .join("")}
     </select>
-
+<label>預賽分組</label>
+<input
+  type="text"
+  value="${team["預賽分組"] || "尚未分組"}"
+  readonly
+  style="background:#eee;"
+>
     <label>教練</label>
     <input id="editCoachTeamCoach" value="${team["教練"] || ""}">
 
