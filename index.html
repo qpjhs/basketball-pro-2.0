@@ -2587,6 +2587,7 @@ schedules.forEach(match => {
   );
 
   item.innerHTML = `
+${match["場次"] ? `<p>第 ${match["場次"]} 場</p>` : ""}
     <strong>${match["比賽時間"] || ""}</strong>
     <p>組別：${match["組別"] || ""}</p>
     <p>輪次：${match["賽程輪次"] || ""}</p>
