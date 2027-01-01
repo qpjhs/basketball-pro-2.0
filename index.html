@@ -3749,6 +3749,25 @@ function closeAnnouncementManagement() {
 
   document.getElementById("managementDashboardPage").style.display = "block";
 }
+  // =====================================
+// 公告表單：新增及取消
+// =====================================
+
+function openAddAnnouncementForm() {
+  document.getElementById("announcementId").value = "";
+  document.getElementById("announcementTitle").value = "";
+  document.getElementById("announcementContent").value = "";
+  document.getElementById("announcementCategory").value = "賽事公告";
+  document.getElementById("announcementStatus").value = "發布";
+  document.getElementById("announcementPinned").checked = false;
+
+  document.getElementById("announcementFormTitle").textContent = "新增公告";
+  document.getElementById("announcementForm").style.display = "block";
+}
+
+function closeAddAnnouncementForm() {
+  document.getElementById("announcementForm").style.display = "none";
+}
   function adminLogout() {
   sessionStorage.removeItem("qp_admin_token");
   sessionStorage.removeItem("qp_admin_name");
