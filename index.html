@@ -2314,9 +2314,12 @@ const eventFilter = document.getElementById("filterScoreEvent");
 
       item.innerHTML = `
         <div class="score-match-header">
-          <span>${match["比賽日期"] || ""} ${match["比賽時間"] || ""}</span>
-          <span class="score-status ${statusClass}">${statusLabel}</span>
-        </div>
+  <span>
+    ${match["場次"] ? `第 ${match["場次"]} 場｜` : ""}
+    ${match["比賽日期"] || ""} ${match["比賽時間"] || ""}
+  </span>
+  <span class="score-status ${statusClass}">${statusLabel}</span>
+</div>
 
         <div class="score-match-teams">
           <div class="score-team-name">${homeName}</div>
