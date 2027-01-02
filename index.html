@@ -1553,6 +1553,83 @@ function apiRequest(action, params = {}) {
     document.body.appendChild(script);
   });
 }
+// =====================================
+// 公告管理｜頁面控制
+// =====================================
+
+let announcementReturnPage = "home";
+
+// 開啟公告管理
+function openAnnouncementManagement() {
+
+  const dashboard = document.getElementById(
+    "managementDashboardPage"
+  );
+
+  announcementReturnPage =
+    dashboard && dashboard.style.display === "block"
+      ? "dashboard"
+      : "home";
+
+  document.querySelector(".hero").style.display = "none";
+  document.querySelector(".section-title").style.display = "none";
+  document.querySelector("main > .grid").style.display = "none";
+  document.querySelector(".notice").style.display = "none";
+
+  document.getElementById("managementDashboardPage").style.display = "none";
+
+  document.getElementById(
+    "announcementManagementPage"
+  ).style.display = "block";
+
+  document.getElementById(
+    "announcementManagementStatus"
+  ).textContent = "公告管理頁面已開啟";
+}
+
+// 返回上一個頁面
+function closeAnnouncementManagement() {
+
+  document.getElementById(
+    "announcementManagementPage"
+  ).style.display = "none";
+
+  if (announcementReturnPage === "dashboard") {
+
+    document.getElementById(
+      "managementDashboardPage"
+    ).style.display = "block";
+
+  } else {
+
+    document.querySelector(".hero").style.display = "";
+    document.querySelector(".section-title").style.display = "";
+    document.querySelector("main > .grid").style.display = "";
+    document.querySelector(".notice").style.display = "";
+
+  }
+}
+
+// 開啟新增公告表單
+function openAddAnnouncementForm() {
+
+  document.getElementById(
+    "announcementForm"
+  ).style.display = "block";
+
+  document.getElementById(
+    "announcementFormTitle"
+  ).textContent = "新增公告";
+}
+
+// 關閉新增公告表單
+function closeAddAnnouncementForm() {
+
+  document.getElementById(
+    "announcementForm"
+  ).style.display = "none";
+
+}
   function uploadPlayerPhoto(file) {
   return new Promise((resolve, reject) => {
     if (!file) {
