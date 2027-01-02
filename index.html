@@ -639,6 +639,64 @@
 </div>
   </div>
 </section>
+<!-- 公告管理頁面 -->
+<section id="announcementManagementPage"
+  style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
+
+  <button onclick="closeAnnouncementManagement()">
+    ← 返回管理後台
+  </button>
+
+  <h2>📢 公告管理</h2>
+
+  <p id="announcementManagementStatus">準備載入公告...</p>
+
+  <button onclick="openAddAnnouncementForm()">
+    ＋ 新增公告
+  </button>
+
+  <div id="announcementList"></div>
+
+  <div id="announcementForm"
+    style="display:none; margin-top:20px; padding:20px; border:1px solid #ddd; border-radius:12px;">
+
+    <h3 id="announcementFormTitle">新增公告</h3>
+
+    <input type="hidden" id="announcementId">
+
+    <p>公告標題</p>
+    <input id="announcementTitle" type="text"
+      style="width:100%; padding:10px;">
+
+    <p>公告內容</p>
+    <textarea id="announcementContent"
+      style="width:100%; min-height:120px; padding:10px;"></textarea>
+
+    <p>公告類別</p>
+    <select id="announcementCategory">
+      <option value="賽事公告">賽事公告</option>
+      <option value="一般公告">一般公告</option>
+      <option value="重要通知">重要通知</option>
+    </select>
+
+    <p>發布狀態</p>
+    <select id="announcementStatus">
+      <option value="草稿">草稿</option>
+      <option value="已發布">已發布</option>
+    </select>
+
+    <p>
+      <label>
+        <input type="checkbox" id="announcementPinned">
+        設定置頂
+      </label>
+    </p>
+
+    <button onclick="saveAnnouncementFromPage()">儲存公告</button>
+    <button onclick="closeAddAnnouncementForm()">取消</button>
+
+  </div>
+</section>
   <!-- 教練專區 -->
 <section id="coachDashboardPage"
          style="display:none; max-width:1100px; margin:30px auto; padding:25px 18px;">
