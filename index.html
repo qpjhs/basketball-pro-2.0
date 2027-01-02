@@ -1554,49 +1554,49 @@ function apiRequest(action, params = {}) {
 }
   // 新增公告：前端儲存功能
 async function saveAnnouncementFromPage() {
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    alert("請先登入管理員帳號");
+    return;
+  }
+
+  const title = document.getElementById("announcementTitle").value.trim();
+  const content = document.getElementById("announcementContent").value.trim();
+
+  if (!title || !content) {
+    alert("請輸入公告標題及內容");
+    return;
+  }
+
+  const params = {
+    token: token,
+    announcementId: window.qpEditingAnnouncementId || "",
+    eventId: "",
+    title: title,
+    content: content,
+    category: document.getElementById("announcementCategory").value,
+    status: document.getElementById("announcementStatus").value,
+    pinned: document.getElementById("announcementPinned").checked ? "是" : "否",
+    createdBy: sessionStorage.getItem("qp_admin_name") || "管理員"
+  };
+
+  const isEditing = !!window.qpEditingAnnouncementId;
+  const action = isEditing ? "updateAnnouncement" : "addAnnouncement";
+
   try {
-    const token = sessionStorage.getItem("qp_admin_token");
-
-    if (!token) {
-      alert("請先登入管理員帳號");
-      return;
-    }
-
-    const title = document.getElementById("announcementTitle").value.trim();
-    const content = document.getElementById("announcementContent").value.trim();
-
-    if (!title || !content) {
-      alert("請輸入公告標題及內容");
-      return;
-    }
-
-    const params = {
-      token: token,
-      eventId: "",
-      title: title,
-      content: content,
-      category: document.getElementById("announcementCategory").value,
-      status: document.getElementById("announcementStatus").value,
-      pinned: document.getElementById("announcementPinned").checked ? "是" : "否",
-      createdBy: sessionStorage.getItem("qp_admin_name") || "管理員"
-    };
-
-    const result = await apiRequest("addAnnouncement", params);
+    const result = await apiRequest(action, params);
 
     if (!result || !result.success) {
       throw new Error(result?.message || "公告儲存失敗");
     }
 
-    alert("公告新增成功！");
-    closeAddAnnouncementForm();
-    document.getElementById("announcementTitle").value = "";
-    document.getElementById("announcementContent").value = "";
+    alert(isEditing ? "公告修改成功！" : "公告新增成功！");
 
-    document.getElementById("announcementManagementStatus").textContent =
-      "公告已新增，請重新整理頁面查看。";
+    closeAddAnnouncementForm();
+    await loadAnnouncementList();
 
   } catch (error) {
-    console.error("新增公告失敗：", error);
     alert("公告儲存失敗：" + error.message);
   }
 }
@@ -3777,20 +3777,209 @@ async function deleteSchedule(matchId) {
 // =====================================
 // 公告管理頁面：開啟與關閉
 // =====================================
+// =====================================
+// 公告管理｜讀取及顯示全部公告
+// =====================================
 
-function openAnnouncementManagement() {
-  document.querySelector(".hero").style.display = "none";
-  document.querySelector(".section-title").style.display = "none";
-  document.querySelector(".grid").style.display = "none";
+window.qpEditingAnnouncementId = "";
 
-  document.getElementById("managementDashboardPage").style.display = "none";
-  document.getElementById("eventManagementPage").style.display = "none";
-  document.getElementById("teamManagementPage").style.display = "none";
-  document.getElementById("playerManagementPage").style.display = "none";
-  document.getElementById("scheduleManagementPage").style.display = "none";
-  document.getElementById("scoreManagementPage").style.display = "none";
+async function loadAnnouncementList() {
+  const status = document.getElementById("announcementManagementStatus");
+  const list = document.getElementById("announcementList");
 
-  document.getElementById("announcementManagementPage").style.display = "block";
+  if (!status || !list) return;
+
+  const token = sessionStorage.getItem("qp_admin_token");
+
+  if (!token) {
+    status.textContent = "請先登入管理員帳號";
+    list.innerHTML = "";
+    return;
+  }
+
+  status.textContent = "正在載入公告...";
+  list.innerHTML = "";
+
+  try {
+    const result = await apiRequest("getAnnouncements", {
+      token: token
+    });
+
+    if (!result || !result.success) {
+      throw new Error(result?.message || "公告讀取失敗");
+    }
+
+    const records = result.records || [];
+
+    if (records.length === 0) {
+      status.textContent = "目前尚無公告資料";
+      return;
+    }
+
+    status.textContent = "共 " + records.length + " 則公告";
+
+    records.forEach(announcement => {
+      const card = document.createElement("div");
+
+      card.style.cssText = `
+        background:#fff;
+        border:1px solid #e2e8f0;
+        border-radius:12px;
+        padding:18px;
+        margin-bottom:14px;
+        box-shadow:0 3px 10px rgba(0,0,0,0.04);
+      `;
+
+      const title = document.createElement("h3");
+      title.textContent = announcement["公告標題"] || "未命名公告";
+      title.style.cssText = "margin:0 0 10px;color:#17243a;";
+
+      const meta = document.createElement("p");
+      meta.style.cssText = "margin:0 0 12px;color:#64748b;font-size:13px;";
+
+      const dateValue = announcement["發布日期"];
+      const date = dateValue
+        ? new Date(dateValue).toLocaleString("zh-TW")
+        : "未設定日期";
+
+      meta.textContent =
+        "類別：" + (announcement["公告類別"] || "未分類") +
+        "　｜　狀態：" + (announcement["發布狀態"] || "未設定") +
+        "　｜　置頂：" + (announcement["是否置頂"] || "否") +
+        "　｜　日期：" + date;
+
+      const content = document.createElement("div");
+      content.textContent = announcement["公告內容"] || "";
+      content.style.cssText = `
+        color:#334155;
+        white-space:pre-wrap;
+        line-height:1.7;
+        margin-bottom:15px;
+      `;
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "修改公告";
+      editButton.onclick = () => editAnnouncement(announcement);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "刪除公告";
+      deleteButton.style.cssText = `
+        background:#dc3545;
+        color:white;
+        border:0;
+        border-radius:6px;
+        padding:8px 14px;
+        cursor:pointer;
+      `;
+      deleteButton.onclick = () => deleteAnnouncementFromPage(announcement);
+
+      actions.append(editButton, deleteButton);
+      card.append(title, meta, content, actions);
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    status.textContent = "公告載入失敗：" + error.message;
+  }
+}
+
+// =====================================
+// 公告管理｜修改公告
+// =====================================
+
+function editAnnouncement(announcement) {
+  window.qpEditingAnnouncementId = announcement["公告編號"];
+
+  document.getElementById("announcementTitle").value =
+    announcement["公告標題"] || "";
+
+  document.getElementById("announcementContent").value =
+    announcement["公告內容"] || "";
+
+  document.getElementById("announcementCategory").value =
+    announcement["公告類別"] || "";
+
+  document.getElementById("announcementStatus").value =
+    announcement["發布狀態"] || "草稿";
+
+  document.getElementById("announcementPinned").checked =
+    announcement["是否置頂"] === "是";
+
+  document.getElementById("announcementForm").style.display = "block";
+
+  document.getElementById("announcementForm").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+// =====================================
+// 公告管理｜刪除公告
+// =====================================
+
+async function deleteAnnouncementFromPage(announcement) {
+  const token = sessionStorage.getItem("qp_admin_token");
+  const id = announcement["公告編號"];
+
+  if (!token || !id) {
+    alert("登入已失效或找不到公告編號");
+    return;
+  }
+
+  if (!confirm(
+    "確定要刪除公告「" +
+    (announcement["公告標題"] || "") +
+    "」嗎？此操作無法復原。"
+  )) {
+    return;
+  }
+
+  try {
+    const result = await apiRequest("deleteAnnouncement", {
+      token: token,
+      announcementId: id
+    });
+
+    if (!result || !result.success) {
+      throw new Error(result?.message || "刪除失敗");
+    }
+
+    alert("公告刪除成功！");
+    await loadAnnouncementList();
+
+  } catch (error) {
+    alert("刪除失敗：" + error.message);
+  }
+}
+公告：「function openAddAnnouncementForm() {…」
+青埔盃
+建立時間：下午5:50下午5:50
+
+
+
+function openAddAnnouncementForm() {
+  window.qpEditingAnnouncementId = "";
+
+  document.getElementById("announcementTitle").value = "";
+  document.getElementById("announcementContent").value = "";
+  document.getElementById("announcementCategory").selectedIndex = 0;
+  document.getElementById("announcementStatus").value = "草稿";
+  document.getElementById("announcementPinned").checked = false;
+
+  document.getElementById("announcementForm").style.display = "block";
+
+  document.getElementById("announcementForm").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function closeAddAnnouncementForm() {
+  window.qpEditingAnnouncementId = "";
+  document.getElementById("announcementForm").style.display = "none";
 }
 
 // 關閉公告管理，返回管理後台
@@ -3803,19 +3992,28 @@ function closeAnnouncementManagement() {
 // 公告表單：新增及取消
 // =====================================
 
+公告：「function openAddAnnouncementForm() {…」
+青埔盃
+建立時間：下午5:50下午5:50
 function openAddAnnouncementForm() {
-  document.getElementById("announcementId").value = "";
+  window.qpEditingAnnouncementId = "";
+
   document.getElementById("announcementTitle").value = "";
   document.getElementById("announcementContent").value = "";
-  document.getElementById("announcementCategory").value = "賽事公告";
-  document.getElementById("announcementStatus").value = "發布";
+  document.getElementById("announcementCategory").selectedIndex = 0;
+  document.getElementById("announcementStatus").value = "草稿";
   document.getElementById("announcementPinned").checked = false;
 
-  document.getElementById("announcementFormTitle").textContent = "新增公告";
   document.getElementById("announcementForm").style.display = "block";
+
+  document.getElementById("announcementForm").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
 }
 
 function closeAddAnnouncementForm() {
+  window.qpEditingAnnouncementId = "";
   document.getElementById("announcementForm").style.display = "none";
 }
   function adminLogout() {
